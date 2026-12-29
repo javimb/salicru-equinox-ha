@@ -176,7 +176,7 @@ Identical content to `en.json` (the Spanish text arrives in Change 3/5/6).
 
 - [ ] **Step 3: Verify both parse as strict JSON with the three section keys**
 
-Run: `python3 -c "import json; [assert list(json.load(open(p)))==['config','options','entity'] for p in ('custom_components/salicru_equinox/translations/en.json','custom_components/salicru_equinox/translations/es.json')]"`
+Run: `python3 -c "import json; assert all(list(json.load(open(p)))==['config','options','entity'] for p in ('custom_components/salicru_equinox/translations/en.json','custom_components/salicru_equinox/translations/es.json'))"`
 Expected: exit code 0.
 
   No new test: translation stubs are data, not behavior. This asserts valid JSON with the exact empty `config`/`options`/`entity` keys the ROADMAP requires and hassfest accepts (Review Focus 2).
