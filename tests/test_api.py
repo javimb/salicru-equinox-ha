@@ -13,10 +13,16 @@ from custom_components.salicru_equinox.api import (
     SalicruPlantError,
     _decode_jwt_exp,
 )
-from custom_components.salicru_equinox.const import BASE_URL
+from custom_components.salicru_equinox.const import API_URL, BASE_URL
 
 CSRF_URL = f"{BASE_URL}/api/auth/csrf"
 LOGIN_URL = f"{BASE_URL}/api/auth/callback/credentials"
+
+REAL_TIME_URL = f"{API_URL}/plants/123/realTime"
+PLANT_URL = f"{API_URL}/plants/123"
+
+REAL_TIME_PAYLOAD = {"dailyGeneration": 6.4, "timestamp": 1798375990724, "inverterAlarms": []}
+PLANT_PAYLOAD = {"name": "Test Plant", "status": "NORMAL"}
 
 
 def _make_jwt(exp):
@@ -96,3 +102,41 @@ async def test_login_posts_form_fields(aioresponses):
     assert data["json"] == "true"
     assert captured["headers"]["Origin"] == BASE_URL
     assert captured["headers"]["Referer"] == f"{BASE_URL}/login"
+
+
+async def test_get_real_time_returns_json_and_headers(aioresponses):
+    _login_responses(aioresponses, token="tok-123")
+    captured = {}
+
+    def capture(url, **kwargs):
+        captured["headers"] = kwargs.get("headers", {})
+        return CallbackResult(status=200, payload=REAL_TIME_PAYLOAD)
+
+    aioresponses.get(REAL_TIME_URL, callback=capture)
+
+    client = SalicruEquinoxApiClient("user@example.com", "secret")
+    data = await client.get_real_time(123)
+    await client.close()
+
+    assert data == REAL_TIME_PAYLOAD
+    assert captured["headers"]["Authorization"] == "Bearer tok-123"
+    assert captured["headers"]["Platform-Referer"] == "EquinoxWeb"
+
+
+async def test_get_plant_returns_json_and_headers(aioresponses):
+    _login_responses(aioresponses, token="tok-123")
+    captured = {}
+
+    def capture(url, **kwargs):
+        captured["headers"] = kwargs.get("headers", {})
+        return CallbackResult(status=200, payload=PLANT_PAYLOAD)
+
+    aioresponses.get(PLANT_URL, callback=capture)
+
+    client = SalicruEquinoxApiClient("user@example.com", "secret")
+    data = await client.get_plant(123)
+    await client.close()
+
+    assert data == PLANT_PAYLOAD
+    assert captured["headers"]["Authorization"] == "Bearer tok-123"
+    assert captured["headers"]["Platform-Referer"] == "EquinoxWeb"

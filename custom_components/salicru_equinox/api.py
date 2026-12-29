@@ -4,10 +4,11 @@ import base64
 import binascii
 import http.cookies
 import json
+from typing import Any
 
 import aiohttp
 
-from custom_components.salicru_equinox.const import BASE_URL
+from custom_components.salicru_equinox.const import API_URL, BASE_URL, USER_AGENT
 
 
 class SalicruApiError(Exception):
@@ -109,6 +110,26 @@ class SalicruEquinoxApiClient:
 
     def _token(self) -> str | None:
         return self._token_value
+
+    async def _ensure_authenticated(self) -> None:
+        if not self._token():
+            await self._login()
+
+    async def _request(self, method: str, url: str) -> dict[str, Any]:
+        await self._ensure_authenticated()
+        headers = {
+            "Authorization": f"Bearer {self._token()}",
+            "Platform-Referer": "EquinoxWeb",
+            "User-Agent": USER_AGENT,
+        }
+        async with self._session.request(method, url, headers=headers) as response:
+            return await response.json()
+
+    async def get_real_time(self, plant_id: int) -> dict[str, Any]:
+        return await self._request("GET", f"{API_URL}/plants/{plant_id}/realTime")
+
+    async def get_plant(self, plant_id: int) -> dict[str, Any]:
+        return await self._request("GET", f"{API_URL}/plants/{plant_id}")
 
     async def close(self) -> None:
         if self._owns_session:
