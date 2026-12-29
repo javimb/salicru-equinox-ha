@@ -3,6 +3,8 @@
 - Always use [Conventional Commits](https://www.conventionalcommits.org/) for commit messages.
 - Write prose in near-Simplified Technical English (per ASD-STE100, about 80% of the way).
 
+<!-- Drop this section into your project's AGENTS.md (or similar) so your coding agent routes future work using this schema correctly. -->
+
 ## Workflow routing (read on session start)
 
 This repo uses [openspec-superpowers-schema](https://github.com/javimb/openspec-superpowers-schema) to bridge OpenSpec and Superpowers. This section is the routing guidance for agentic workers.
@@ -10,23 +12,23 @@ This repo uses [openspec-superpowers-schema](https://github.com/javimb/openspec-
 ### Entry routing
 
 
-| Trigger you observe                                              | What to do                                                                                                                                                                      |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| User starts a narrative "design discussion / let's brainstorm"   | Run verbal `superpowers:brainstorming`, but **do NOT** write to `docs/superpowers/specs/`. Once the conversation converges per the 5 criteria below, promote to `/sdd:new-change` |
-| User invokes `/sdd:new-change` / `/sdd:specs` / `/sdd:implement` / `/sdd:archive` directly | Follow the schema's flow; artifact instructions inject at each step                                                                                                             |
-| User explicitly says bug fix / typo / config tweak / doc update  | Direct PR — **do NOT** open a change (see skip rules below)                                                                                                                     |
-| User is mid-change                                               | Continue with `/sdd:new-change`, `/sdd:specs`, `/sdd:implement`, or `/sdd:archive`. When unsure, run `/sdd:status` for the next step                                               |
+| Trigger you observe                                                                        | What to do                                                                                                                                                                        |
+| ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| User starts a narrative "design discussion / let's brainstorm"                             | Run verbal `superpowers:brainstorming`, but **do NOT** write to `docs/superpowers/specs/`. Once the conversation converges per the 5 criteria below, promote to `/sdd:new-change` |
+| User invokes `/sdd:new-change` / `/sdd:specs` / `/sdd:implement` / `/sdd:archive` directly | Follow the schema's flow; artifact instructions inject at each step                                                                                                               |
+| User explicitly says bug fix / typo / config tweak / doc update                            | Direct PR — **do NOT** open a change (see skip rules below)                                                                                                                       |
+| User is mid-change                                                                         | Continue with `/sdd:new-change`, `/sdd:specs`, `/sdd:implement`, or `/sdd:archive` (run `/sdd:status` when unsure)                                                                |
 
 ### Leveraging superpowers:subagent-driven-development for implementation
 
-On `/sdd:implement`, the schema's apply instruction always invokes **superpowers:subagent-driven-development** to execute the plan.md micro-tasks with fresh subagents per task. The use of this skill is mandatory, never use an alternative approach even for simple tasks. Avoid going directly to implmentation of plan.md.
+On `/sdd:implement`, the schema's apply instruction always invokes **superpowers:subagent-driven-development** to execute the plan.md micro-tasks with fresh subagents per task. The use of this skill is mandatory, never use an alternative approach even for simple tasks. Avoid going directly to implementation of plan.md.
 
 ### When NOT to use sdd (direct PR)
 
 
 | Scenario                                                                                                              | Direct PR?  |
 | --------------------------------------------------------------------------------------------------------------------- | ----------- |
-| New feature / new capability / architectural change / breaking change                                                 | ❌ Use sdd  |
+| New feature / new capability / architectural change / breaking change                                                 | ❌ Use sdd   |
 | Bug fix (no contract change) / test backfill / linter tweak / non-breaking upgrade / typo / docs / config value tweak | ✅ Direct PR |
 
 
