@@ -60,6 +60,8 @@ Create `custom_components/salicru_equinox/requirements_test.txt`:
 pytest
 pytest-asyncio
 aioresponses
+pytest-aioresponses
+aiohttp<3.14
 ```
 
 Create `tests/test_api.py`:
