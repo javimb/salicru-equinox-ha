@@ -160,7 +160,7 @@ git commit -m "feat: add manifest and hacs metadata"
 - Consumes: none.
 - Produces: `translations/` directory that hassfest validates; Changes 3/5/6 fill in real keys.
 
-- [ ] **Step 1: Create `translations/en.json` with empty section keys**
+- [x] **Step 1: Create `translations/en.json` with empty section keys**
 
 ```json
 {
@@ -170,18 +170,18 @@ git commit -m "feat: add manifest and hacs metadata"
 }
 ```
 
-- [ ] **Step 2: Create `translations/es.json` with the same empty section keys**
+- [x] **Step 2: Create `translations/es.json` with the same empty section keys**
 
 Identical content to `en.json` (the Spanish text arrives in Change 3/5/6).
 
-- [ ] **Step 3: Verify both parse as strict JSON with the three section keys**
+- [x] **Step 3: Verify both parse as strict JSON with the three section keys**
 
 Run: `python3 -c "import json; assert all(list(json.load(open(p)))==['config','options','entity'] for p in ('custom_components/salicru_equinox/translations/en.json','custom_components/salicru_equinox/translations/es.json'))"`
 Expected: exit code 0.
 
   No new test: translation stubs are data, not behavior. This asserts valid JSON with the exact empty `config`/`options`/`entity` keys the ROADMAP requires and hassfest accepts (Review Focus 2).
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add custom_components/salicru_equinox/translations/
