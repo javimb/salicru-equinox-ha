@@ -52,7 +52,7 @@ A small hierarchy, all subclassing a `SalicruApiError` base:
 
 - `SalicruAuthError` — auth failed / bad credentials / unexpected `401`.
 - `SalicruConnectionError` — network, timeout, or 5xx.
-- `SalicruPlantError` — plant endpoint `401`/`403`/`404` (the account cannot see that plant).
+- `SalicruPlantError` — plant endpoint `403`/`404` (the account cannot see that plant).
 
 Each carries the HTTP status where relevant. Change 3 maps these to `invalid_auth`, `cannot_connect`, and `invalid_plant`; Change 4 maps them to `UpdateFailed` / `ConfigEntryAuthFailed`.
 

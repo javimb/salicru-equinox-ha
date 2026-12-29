@@ -70,7 +70,7 @@ A login SHALL be considered successful only when the `raw-token` cookie is prese
 
 ### Requirement: Typed error contract
 
-The client SHALL raise typed exceptions for failures: `SalicruAuthError` for authentication failure, `SalicruConnectionError` for network, timeout, or 5xx errors, and `SalicruPlantError` for a plant endpoint returning 401, 403, or 404. Each SHALL subclass the `SalicruApiError` base.
+The client SHALL raise typed exceptions for failures: `SalicruAuthError` for authentication failure, `SalicruConnectionError` for network, timeout, or 5xx errors, and `SalicruPlantError` for a plant endpoint returning 403 or 404. Each SHALL subclass the `SalicruApiError` base.
 
 #### Scenario: Authentication failure
 - **WHEN** login fails or an API call returns 401 for an auth reason
@@ -81,7 +81,7 @@ The client SHALL raise typed exceptions for failures: `SalicruAuthError` for aut
 - **THEN** the client raises `SalicruConnectionError`
 
 #### Scenario: Plant not accessible
-- **WHEN** a plant endpoint returns 401, 403, or 404
+- **WHEN** a plant endpoint returns 403 or 404
 - **THEN** the client raises `SalicruPlantError`
 
 ### Requirement: No secret logging and polite client
