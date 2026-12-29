@@ -342,5 +342,5 @@ git commit -m "docs: add skeleton README"
 
 ## Final verification (after all tasks)
 
-- [ ] Run both CI workflows by pushing the branch (or a PR) and confirm `hassfest` and `HACS validation` both report green.
+- [x] Run both CI workflows by pushing the branch (or a PR) and confirm `hassfest` and `HACS validation` both report green.
 - [x] Confirm `openspec validate project-scaffolding --type change` reports the specs/plan artifacts valid.
