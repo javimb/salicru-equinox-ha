@@ -101,8 +101,26 @@ async def test_login_posts_form_fields(aioresponses):
     assert data["csrfToken"] == "csrf-abc"
     assert data["redirect"] == "false"
     assert data["json"] == "true"
+    assert data["callbackUrl"] == f"{BASE_URL}/"
     assert captured["headers"]["Origin"] == BASE_URL
     assert captured["headers"]["Referer"] == f"{BASE_URL}/login"
+
+
+async def test_login_network_error_raises_connection_error(aioresponses):
+    aioresponses.get(CSRF_URL, exception=aiohttp.ClientConnectionError("boom"))
+    client = SalicruEquinoxApiClient("user@example.com", "secret")
+    with pytest.raises(SalicruConnectionError):
+        await client._login()
+    await client.close()
+
+
+async def test_login_5xx_raises_connection_error(aioresponses):
+    aioresponses.get(CSRF_URL, payload={"csrfToken": "csrf-abc"})
+    aioresponses.post(LOGIN_URL, status=500)
+    client = SalicruEquinoxApiClient("user@example.com", "secret")
+    with pytest.raises(SalicruConnectionError):
+        await client._login()
+    await client.close()
 
 
 async def test_get_real_time_returns_json_and_headers(aioresponses):
@@ -199,6 +217,15 @@ async def test_401_raises_auth_error(aioresponses):
 async def test_403_raises_plant_error(aioresponses):
     _login_responses(aioresponses, token="tok-123")
     aioresponses.get(PLANT_URL, status=403)
+    client = SalicruEquinoxApiClient("user@example.com", "secret")
+    with pytest.raises(SalicruPlantError):
+        await client.get_plant(123)
+    await client.close()
+
+
+async def test_404_raises_plant_error(aioresponses):
+    _login_responses(aioresponses, token="tok-123")
+    aioresponses.get(PLANT_URL, status=404)
     client = SalicruEquinoxApiClient("user@example.com", "secret")
     with pytest.raises(SalicruPlantError):
         await client.get_plant(123)

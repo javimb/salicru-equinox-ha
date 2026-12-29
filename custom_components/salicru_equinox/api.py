@@ -50,6 +50,7 @@ def _decode_jwt_exp(token: str) -> float | None:
         UnicodeDecodeError,
         json.JSONDecodeError,
         binascii.Error,
+        OverflowError,
     ):
         return None
 
@@ -58,6 +59,8 @@ def _raw_token_cookie_value(response: aiohttp.ClientResponse) -> str | None:
     """Return the ``raw-token`` cookie value from a response, or ``None``."""
     cookie = response.cookies.get("raw-token")
     if cookie is None:
+        # aioresponses mock responses don't populate ``response.cookies``, so
+        # fall back to parsing the ``Set-Cookie`` header directly.
         set_cookie = response.headers.get("Set-Cookie")
         if set_cookie:
             jar = http.cookies.SimpleCookie()
@@ -86,8 +89,17 @@ class SalicruEquinoxApiClient:
             self._owns_session = False
 
     async def _login(self) -> None:
-        async with self._session.get(f"{BASE_URL}/api/auth/csrf") as response:
-            csrf_token = (await response.json())["csrfToken"]
+        try:
+            async with self._session.get(
+                f"{BASE_URL}/api/auth/csrf",
+                headers={"User-Agent": USER_AGENT},
+            ) as response:
+                csrf_token = (await response.json()).get("csrfToken")
+        except aiohttp.ClientError as e:
+            raise SalicruConnectionError(str(e)) from e
+
+        if csrf_token is None:
+            raise SalicruAuthError("No csrfToken in CSRF response")
 
         form = {
             "email": self._email,
@@ -100,16 +112,24 @@ class SalicruEquinoxApiClient:
         headers = {
             "Origin": BASE_URL,
             "Referer": f"{BASE_URL}/login",
+            "User-Agent": USER_AGENT,
         }
         login_url = f"{BASE_URL}/api/auth/callback/credentials"
-        async with self._session.post(
-            login_url,
-            data=form,
-            headers=headers,
-        ) as response:
-            if not 200 <= response.status < 300:
-                raise SalicruAuthError(f"HTTP {response.status} for {login_url}")
-            token = _raw_token_cookie_value(response)
+        try:
+            async with self._session.post(
+                login_url,
+                data=form,
+                headers=headers,
+            ) as response:
+                if response.status >= 500:
+                    raise SalicruConnectionError(
+                        f"HTTP {response.status} for {login_url}"
+                    )
+                if not 200 <= response.status < 300:
+                    raise SalicruAuthError(f"HTTP {response.status} for {login_url}")
+                token = _raw_token_cookie_value(response)
+        except aiohttp.ClientError as e:
+            raise SalicruConnectionError(str(e)) from e
 
         if not token:
             raise SalicruAuthError("No raw-token cookie after login")
