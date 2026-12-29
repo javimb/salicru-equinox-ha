@@ -331,7 +331,7 @@ git commit -m "feat(api): add get_real_time and get_plant with auth headers"
   - `SalicruEquinoxApiClient._token_exp(self) -> float | None` — `_decode_jwt_exp(self._token())`.
   - `SalicruEquinoxApiClient._ensure_authenticated(self) -> None` — logs in when there is no token or the token is within `RELOGIN_MARGIN_SECONDS` of expiring; otherwise does nothing.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Append to `tests/test_api.py`:
 ```python
@@ -377,21 +377,21 @@ async def test_relogin_when_token_near_expiry(aioresponses):
     assert login_count == 2
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `pytest tests/test_api.py -v -k "session_reused or relogin"`
 Expected: FAIL — `test_relogin_when_token_near_expiry` fails (`login_count` is `1`, not `2`): the provisional `_ensure_authenticated` reuses the token regardless of expiry; `test_session_reused_while_token_valid` already passes against it.
 
-- [ ] **Step 3: Implement `_token_exp` and `_ensure_authenticated` in `api.py`**
+- [x] **Step 3: Implement `_token_exp` and `_ensure_authenticated` in `api.py`**
 
 Add module constant `RELOGIN_MARGIN_SECONDS = 60`. `_ensure_authenticated()`: when `_token()` is `None`, or `_token_exp()` is `None`, or `_token_exp() - time.time() <= RELOGIN_MARGIN_SECONDS`, `await self._login()`; otherwise do nothing. Replace the inline auth check in `_request` with `await self._ensure_authenticated()`. On decode failure (`_token_exp()` returns `None`), fall through to re-login — do not raise.
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `pytest tests/test_api.py -v -k "session_reused or relogin"`
 Expected: PASS (both).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add custom_components/salicru_equinox/api.py tests/test_api.py
