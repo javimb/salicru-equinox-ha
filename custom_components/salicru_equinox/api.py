@@ -101,11 +101,14 @@ class SalicruEquinoxApiClient:
             "Origin": BASE_URL,
             "Referer": f"{BASE_URL}/login",
         }
+        login_url = f"{BASE_URL}/api/auth/callback/credentials"
         async with self._session.post(
-            f"{BASE_URL}/api/auth/callback/credentials",
+            login_url,
             data=form,
             headers=headers,
         ) as response:
+            if not 200 <= response.status < 300:
+                raise SalicruAuthError(f"HTTP {response.status} for {login_url}")
             token = _raw_token_cookie_value(response)
 
         if not token:
@@ -134,8 +137,17 @@ class SalicruEquinoxApiClient:
             "Platform-Referer": "EquinoxWeb",
             "User-Agent": USER_AGENT,
         }
-        async with self._session.request(method, url, headers=headers) as response:
-            return await response.json()
+        try:
+            async with self._session.request(method, url, headers=headers) as response:
+                if response.status == 401:
+                    raise SalicruAuthError(f"HTTP {response.status} for {url}")
+                if response.status in (403, 404):
+                    raise SalicruPlantError(f"HTTP {response.status} for {url}")
+                if response.status >= 500:
+                    raise SalicruConnectionError(f"HTTP {response.status} for {url}")
+                return await response.json()
+        except aiohttp.ClientError as e:
+            raise SalicruConnectionError(str(e)) from e
 
     async def get_real_time(self, plant_id: int) -> dict[str, Any]:
         return await self._request("GET", f"{API_URL}/plants/{plant_id}/realTime")

@@ -2,6 +2,7 @@ import base64
 import json
 import time
 
+import aiohttp
 import pytest
 from aioresponses import CallbackResult
 
@@ -184,3 +185,55 @@ async def test_relogin_when_token_near_expiry(aioresponses):
     await client.close()
 
     assert login_count == 2
+
+
+async def test_401_raises_auth_error(aioresponses):
+    _login_responses(aioresponses, token="tok-123")
+    aioresponses.get(REAL_TIME_URL, status=401)
+    client = SalicruEquinoxApiClient("user@example.com", "secret")
+    with pytest.raises(SalicruAuthError):
+        await client.get_real_time(123)
+    await client.close()
+
+
+async def test_403_raises_plant_error(aioresponses):
+    _login_responses(aioresponses, token="tok-123")
+    aioresponses.get(PLANT_URL, status=403)
+    client = SalicruEquinoxApiClient("user@example.com", "secret")
+    with pytest.raises(SalicruPlantError):
+        await client.get_plant(123)
+    await client.close()
+
+
+async def test_500_raises_connection_error(aioresponses):
+    _login_responses(aioresponses, token="tok-123")
+    aioresponses.get(REAL_TIME_URL, status=500)
+    client = SalicruEquinoxApiClient("user@example.com", "secret")
+    with pytest.raises(SalicruConnectionError):
+        await client.get_real_time(123)
+    await client.close()
+
+
+async def test_network_error_raises_connection_error(aioresponses):
+    _login_responses(aioresponses, token="tok-123")
+    aioresponses.get(REAL_TIME_URL, exception=aiohttp.ClientConnectionError("boom"))
+    client = SalicruEquinoxApiClient("user@example.com", "secret")
+    with pytest.raises(SalicruConnectionError):
+        await client.get_real_time(123)
+    await client.close()
+
+
+async def test_no_secrets_in_logs_or_errors(aioresponses, caplog):
+    token = "super-secret-token-value"
+    _login_responses(aioresponses, token=token)
+    aioresponses.get(REAL_TIME_URL, status=500)
+
+    client = SalicruEquinoxApiClient("user@example.com", "super-secret-pw")
+    with caplog.at_level("DEBUG"):
+        with pytest.raises(SalicruConnectionError) as excinfo:
+            await client.get_real_time(123)
+    await client.close()
+
+    text = caplog.text + str(excinfo.value)
+    assert "super-secret-pw" not in text
+    assert token not in text
