@@ -1,3 +1,8 @@
+## General rules
+
+- Always use [Conventional Commits](https://www.conventionalcommits.org/) for commit messages.
+- Write prose in near-Simplified Technical English (per ASD-STE100, about 80% of the way).
+
 ## Workflow routing (read on session start)
 
 This repo uses [openspec-superpowers-schema](https://github.com/javimb/openspec-superpowers-schema) to bridge OpenSpec and Superpowers. This section is the routing guidance for agentic workers.
