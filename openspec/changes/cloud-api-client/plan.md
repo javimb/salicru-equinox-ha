@@ -45,7 +45,7 @@
   - `SalicruAuthError(SalicruApiError)`, `SalicruConnectionError(SalicruApiError)`, `SalicruPlantError(SalicruApiError)`.
   - `_decode_jwt_exp(token: str) -> float | None` — returns the JWT `exp` claim (seconds since epoch), or `None` when the token cannot be decoded or has no `exp`. No signature verification.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Create `pytest.ini`:
 ```ini
@@ -109,21 +109,21 @@ def test_decode_jwt_exp_garbage_returns_none():
     assert _decode_jwt_exp("not-a-jwt") is None
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `pytest tests/test_api.py -v`
 Expected: FAIL — `ModuleNotFoundError: No module named 'custom_components.salicru_equinox.api'`.
 
-- [ ] **Step 3: Implement the error classes and `_decode_jwt_exp` in `api.py`**
+- [x] **Step 3: Implement the error classes and `_decode_jwt_exp` in `api.py`**
 
 Add the module docstring `"""Thin async HTTP client for the Salicru EQUINOX cloud."""`, the four exception classes, and `_decode_jwt_exp`. The helper splits the token on `.`, takes the second segment, adds `=` padding to a multiple of 4, base64url-decodes it as UTF-8 JSON, and returns `payload.get("exp")` as a number (or `None`). Wrap the whole body in `try/except (IndexError, ValueError, TypeError, UnicodeDecodeError, json.JSONDecodeError, binascii.Error)` returning `None`. Do not verify the signature.
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `pytest tests/test_api.py -v`
 Expected: PASS (all four).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add pytest.ini custom_components/salicru_equinox/requirements_test.txt custom_components/salicru_equinox/api.py tests/test_api.py
