@@ -48,7 +48,7 @@
 - Consumes: nothing (first task).
 - Produces: `const.DOMAIN`, `const.BASE_URL`, `const.API_URL`, `const.POLL_INTERVAL`, `const.MIN_POLL_INTERVAL`, `const.STALE_THRESHOLD`, `const.USER_AGENT` — used by Changes 2–6. Module files exist so later changes can fill them without touching layout.
 
-- [ ] **Step 1: Create `custom_components/salicru_equinox/const.py` with the frozen constants**
+- [x] **Step 1: Create `custom_components/salicru_equinox/const.py` with the frozen constants**
 
 ```python
 """Constants for the Salicru Equinox integration."""
@@ -72,18 +72,18 @@ STALE_THRESHOLD = timedelta(hours=2)
 USER_AGENT = "SalicruEquinox/1.0.0"
 ```
 
-- [ ] **Step 2: Create the six stub modules (docstring only, valid Python)**
+- [x] **Step 2: Create the six stub modules (docstring only, valid Python)**
 
 Create `__init__.py`, `config_flow.py`, `coordinator.py`, `api.py`, `sensor.py`, and `binary_sensor.py`, each containing only a one-line module docstring naming its future responsibility, e.g. `"""Salicru Equinox integration."""` for `__init__.py`, `"""Placeholder for Change 2: the cloud API client."""` for `api.py`, and analogous docstrings for `config_flow.py` (Change 3), `coordinator.py` (Change 4), `sensor.py` (Change 5), `binary_sensor.py` (Change 6).
 
-- [ ] **Step 3: Verify the package imports**
+- [x] **Step 3: Verify the package imports**
 
 Run: `python3 -c "import sys; sys.path.insert(0, 'custom_components'); import salicru_equinox.const as c; assert c.DOMAIN == 'salicru_equinox' and c.POLL_INTERVAL == 300 and c.MIN_POLL_INTERVAL == 60"`
 Expected: exit code 0, no output.
 
   No new test: stub modules define no behavior; the import + constant assertions above are the only check available and are the exact values later changes consume.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add custom_components/salicru_equinox/
