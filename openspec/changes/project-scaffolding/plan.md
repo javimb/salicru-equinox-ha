@@ -308,18 +308,18 @@ git commit -m "ci: add hassfest and HACS validation workflows"
 - Consumes: none.
 - Produces: a placeholder README (full documentation is Change 7).
 
-- [ ] **Step 1: Create `README.md` with title + one-line description**
+- [x] **Step 1: Create `README.md` with title + one-line description**
 
 A level-1 heading `# Salicru Equinox` followed by a single sentence: a read-only Home Assistant custom integration that reads an EQUINOX2 solar inverter from the Salicru EQUINOX cloud and exposes it as native energy entities. Full install/config/energy-setup docs arrive in Change 7.
 
-- [ ] **Step 2: Verify the file is non-empty**
+- [x] **Step 2: Verify the file is non-empty**
 
 Run: `test -s README.md`
 Expected: exit code 0.
 
   No new test: the skeleton README is documentation with no behavior; `test -s` confirms it is not left empty.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add README.md
