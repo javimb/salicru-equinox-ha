@@ -241,7 +241,7 @@ git commit -m "feat: add MIT licence, brand icon, and codeowners"
 - Consumes: the package from Tasks 1–4.
 - Produces: the two required-passing CI gates (hassfest + HACS/Marketplace validation).
 
-- [ ] **Step 1: Create `.github/workflows/hassfest.yaml`**
+- [x] **Step 1: Create `.github/workflows/hassfest.yaml`**
 
 ```yaml
 name: Validate with hassfest
@@ -261,7 +261,7 @@ jobs:
         uses: home-assistant/actions/hassfest@main
 ```
 
-- [ ] **Step 2: Create `.github/workflows/hacs.yaml`**
+- [x] **Step 2: Create `.github/workflows/hacs.yaml`**
 
 ```yaml
 name: Validate with HACS
@@ -283,14 +283,14 @@ jobs:
           category: integration
 ```
 
-- [ ] **Step 3: Verify the workflows are structurally valid YAML**
+- [x] **Step 3: Verify the workflows are structurally valid YAML**
 
 Run: `python3 -c "import yaml,sys; [yaml.safe_load(open(p)) for p in ('.github/workflows/hassfest.yaml','.github/workflows/hacs.yaml')]"`
 Expected: exit code 0 (files parse as valid YAML). If `pyyaml` is unavailable, a visual check that both trigger on `push` and `pull_request` and reference `home-assistant/actions/hassfest@main` / `hacs/action@main` with `category: integration`.
 
   No new test: these are declarative CI configs. YAML validity plus the `push`/`pull_request` triggers are the only locally checkable properties (Review Focus 4). The actual pass/fail runs on GitHub when pushed.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add .github/workflows/
