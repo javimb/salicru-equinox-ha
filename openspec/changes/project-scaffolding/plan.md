@@ -201,28 +201,28 @@ git commit -m "feat: add translation stubs (en/es)"
 - Consumes: none.
 - Produces: a non-trademark brand icon (D8), the MIT `LICENSE` (D10), and the `CODEOWNERS` handle.
 
-- [ ] **Step 1: Create the brand icon `brand/icon.png` as a real PNG**
+- [x] **Step 1: Create the brand icon `brand/icon.png` as a real PNG**
 
 Generate a small (e.g. 256×256) original simple-sun PNG. It must be an actual PNG image file — not a text placeholder — and must be an original sun graphic, never the Salicru trademark logo (D8).
 
-- [ ] **Step 2: Create the MIT `LICENSE` with the human author**
+- [x] **Step 2: Create the MIT `LICENSE` with the human author**
 
 Standard MIT licence text with `Copyright (c) 2026 Javi Imbernón`.
 
-- [ ] **Step 3: Create `CODEOWNERS` with the maintainer handle**
+- [x] **Step 3: Create `CODEOWNERS` with the maintainer handle**
 
 ```
 * @javimb
 ```
 
-- [ ] **Step 4: Verify the icon is a genuine PNG**
+- [x] **Step 4: Verify the icon is a genuine PNG**
 
 Run: `file custom_components/salicru_equinox/brand/icon.png`
 Expected: output reports `PNG image data`, not `ASCII text` or `empty`.
 
   No new test: the licence and CODEOWNERS are fixed legal text, and the icon is a binary asset with no behavior — `file` confirms the lone checkable property (Review Focus 3).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add custom_components/salicru_equinox/brand/icon.png LICENSE CODEOWNERS
