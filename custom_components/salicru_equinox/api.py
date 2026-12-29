@@ -4,11 +4,15 @@ import base64
 import binascii
 import http.cookies
 import json
+import time
 from typing import Any
 
 import aiohttp
 
 from custom_components.salicru_equinox.const import API_URL, BASE_URL, USER_AGENT
+
+# Re-login this many seconds before a token expires, to avoid racing expiry.
+RELOGIN_MARGIN_SECONDS = 60
 
 
 class SalicruApiError(Exception):
@@ -111,8 +115,16 @@ class SalicruEquinoxApiClient:
     def _token(self) -> str | None:
         return self._token_value
 
+    def _token_exp(self) -> float | None:
+        return _decode_jwt_exp(self._token())
+
     async def _ensure_authenticated(self) -> None:
-        if not self._token():
+        token = self._token()
+        if token is None:
+            await self._login()
+            return
+        exp = self._token_exp()
+        if exp is None or exp - time.time() <= RELOGIN_MARGIN_SECONDS:
             await self._login()
 
     async def _request(self, method: str, url: str) -> dict[str, Any]:

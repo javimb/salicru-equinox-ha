@@ -140,3 +140,47 @@ async def test_get_plant_returns_json_and_headers(aioresponses):
     assert data == PLANT_PAYLOAD
     assert captured["headers"]["Authorization"] == "Bearer tok-123"
     assert captured["headers"]["Platform-Referer"] == "EquinoxWeb"
+
+
+async def test_session_reused_while_token_valid(aioresponses):
+    token = _make_jwt(int(time.time()) + 3600)
+    login_count = 0
+
+    def login_cb(url, **kwargs):
+        nonlocal login_count
+        login_count += 1
+        return CallbackResult(status=200, headers={"Set-Cookie": f"raw-token={token}; Path=/"})
+
+    # Repeat each mock so the second get_real_time call can match it again.
+    aioresponses.get(CSRF_URL, payload={"csrfToken": "csrf-abc"}, repeat=True)
+    aioresponses.post(LOGIN_URL, callback=login_cb, repeat=True)
+    aioresponses.get(REAL_TIME_URL, payload=REAL_TIME_PAYLOAD, repeat=True)
+
+    client = SalicruEquinoxApiClient("user@example.com", "secret")
+    await client.get_real_time(123)
+    await client.get_real_time(123)
+    await client.close()
+
+    assert login_count == 1
+
+
+async def test_relogin_when_token_near_expiry(aioresponses):
+    token = _make_jwt(int(time.time()) + 30)  # within the 60 s margin
+    login_count = 0
+
+    def login_cb(url, **kwargs):
+        nonlocal login_count
+        login_count += 1
+        return CallbackResult(status=200, headers={"Set-Cookie": f"raw-token={token}; Path=/"})
+
+    # Repeat each mock so the second get_real_time call can match it again.
+    aioresponses.get(CSRF_URL, payload={"csrfToken": "csrf-abc"}, repeat=True)
+    aioresponses.post(LOGIN_URL, callback=login_cb, repeat=True)
+    aioresponses.get(REAL_TIME_URL, payload=REAL_TIME_PAYLOAD, repeat=True)
+
+    client = SalicruEquinoxApiClient("user@example.com", "secret")
+    await client.get_real_time(123)
+    await client.get_real_time(123)
+    await client.close()
+
+    assert login_count == 2
