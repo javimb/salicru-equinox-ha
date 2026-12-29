@@ -258,7 +258,7 @@ jobs:
       - name: Check out the repository
         uses: actions/checkout@v4
       - name: Run hassfest
-        uses: home-assistant/actions/hassfest@main
+        uses: home-assistant/actions/hassfest@master
 ```
 
 - [x] **Step 2: Create `.github/workflows/hacs.yaml`**
@@ -286,7 +286,7 @@ jobs:
 - [x] **Step 3: Verify the workflows are structurally valid YAML**
 
 Run: `python3 -c "import yaml,sys; [yaml.safe_load(open(p)) for p in ('.github/workflows/hassfest.yaml','.github/workflows/hacs.yaml')]"`
-Expected: exit code 0 (files parse as valid YAML). If `pyyaml` is unavailable, a visual check that both trigger on `push` and `pull_request` and reference `home-assistant/actions/hassfest@main` / `hacs/action@main` with `category: integration`.
+Expected: exit code 0 (files parse as valid YAML). If `pyyaml` is unavailable, a visual check that both trigger on `push` and `pull_request` and reference `home-assistant/actions/hassfest@master` / `hacs/action@main` with `category: integration`.
 
   No new test: these are declarative CI configs. YAML validity plus the `push`/`pull_request` triggers are the only locally checkable properties (Review Focus 4). The actual pass/fail runs on GitHub when pushed.
 
