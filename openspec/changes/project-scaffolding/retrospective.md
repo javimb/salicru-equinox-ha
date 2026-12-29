@@ -98,14 +98,14 @@ No scope additions; all six tasks delivered exactly the planned files.
 
 ## 6. Promote candidates → long-term learning
 
-- [ ] 🟡 **Plan verification commands must be runnable as written** → **Promote to AGENTS.md**
+- [x] ❌ declined 🟡 **Plan verification commands must be runnable as written** → **Promote to AGENTS.md**
   > **Why**: two plan verification commands were invalid (Task 3 `assert`-in-comprehension; final-verify `openspec validate --change`), each costing a mid-cycle ruling or a final-review round.
   > **How to apply**: when writing a plan, actually execute each Step's verification command once (or lint it) before marking the plan artifact done.
 
-- [ ] 🟡 **Spec scenarios must claim only the change's deliverable scope** → **Promote to AGENTS.md**
+- [x] ❌ declined 🟡 **Spec scenarios must claim only the change's deliverable scope** → **Promote to AGENTS.md**
   > **Why**: the discoverability scenario claimed Home Assistant "loads from the UI without error" for a skeleton with no runtime — an overclaim only the final review caught.
   > **How to apply**: when writing a spec scenario, phrase the THEN clause to match what this change actually delivers (discovery/install), deferring runtime behavior to the change that adds it.
 
-- [ ] 📌 **Add a Python `.gitignore` to new repos** → **Promote to config**
+- [x] ❌ declined 📌 **Add a Python `.gitignore` to new repos** → **Promote to config**
   > **Why**: no `.gitignore` meant `__pycache__/` from the verification import appeared as untracked noise.
   > **How to apply**: when scaffolding a Python repo/integration, add a minimal `.gitignore` covering `__pycache__/` and `*.py[cod]`.
