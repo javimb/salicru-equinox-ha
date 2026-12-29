@@ -10,7 +10,7 @@ The repository SHALL provide a `custom_components/salicru_equinox/` package cont
 
 #### Scenario: Integration is discoverable
 - **WHEN** the package is present at `custom_components/salicru_equinox/`
-- **THEN** Home Assistant resolves the `salicru_equinox` domain and loads the integration from the UI without error
+- **THEN** the Marketplace and HACS can discover and install the `salicru_equinox` integration from the UI
 
 #### Scenario: Stub modules exist
 - **WHEN** a later change (Changes 2–6) needs to fill in runtime logic

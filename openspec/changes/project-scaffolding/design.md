@@ -26,14 +26,14 @@ Constraint: the package must be loadable as a custom integration from the UI (Ma
 - **Cloud API as data source** (PRD D2): local Modbus RS485 will not work (register map not public; the 24 h kit is bus master). This change records the endpoint constants for that client.
 - **`manifest.json` shape** (PRD §7): `domain: "salicru_equinox"`, `name: "Salicru Equinox"`, `version: "1.0.0"`, `integration_type: "hub"`, `config_flow: true`, `iot_class: "cloud_polling"`, `categories: ["energy"]`, `connectivity: ["cloud"]`; `requirements` only what HA does not ship (prefer none/stdlib). No `author` key — the human author goes in README/LICENSE, the handle in `codeowners`.
 - **`hacs.json` shape** (PRD §7): `{"name": "Salicru Equinox", "homeassistant": "2026.11.0"}`; no `content_in_root`, no `render_readme` (no longer exists).
-- **Own brand icon** (PRD D8): a simple sun, not the Salicru trademark logo, paired with the unofficial/private-API disclaimer.
+- **Own brand icon** (PRD D8): a simple sun, not the Salicru trademark logo; the unofficial/private-API disclaimer ships with the README in Change 7.
 - **Distribution via GitHub repo + Marketplace URL** (PRD D11): UI-only install from day one; default-catalogue inclusion requested once stable.
 - **Licence/ownership** (PRD D10): MIT, human author in README/LICENSE, `codeowners` = maintainer handle; code written from scratch (the community add-on has no licence — never copy it).
 
 ## Risks / Trade-offs
 
 - **CI gates reject the packaging** (hassfest/HACS validation fail on a manifest key or missing translation) → pin the exact manifest/hacs key set from PRD §7 and keep translations stubbed with valid empty keys.
-- **Using a private cloud API** is fragile and can break any time → out of scope for this packaging change; the disclaimer (D8) is added, and robustness lives in the API client change (Change 2).
+- **Using a private cloud API** is fragile and can break any time → out of scope for this packaging change; the disclaimer (D8) ships with the README in Change 7, and robustness lives in the API client change (Change 2).
 - **Trademark risk** with the Salicru logo → use an original simple-sun icon, never the trademark.
 - **Licence contamination** from the community add-on → write all code from scratch; the add-on has no licence and must not be copied.
 
