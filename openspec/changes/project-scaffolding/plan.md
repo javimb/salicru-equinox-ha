@@ -102,7 +102,7 @@ git commit -m "feat: add salicru_equinox package skeleton and constants"
 - Consumes: none (self-contained metadata).
 - Produces: a loadable domain `salicru_equinox` that hassfest and HACS validation accept.
 
-- [ ] **Step 1: Create `custom_components/salicru_equinox/manifest.json` with the exact §7 key set**
+- [x] **Step 1: Create `custom_components/salicru_equinox/manifest.json` with the exact §7 key set**
 
 ```json
 {
@@ -123,7 +123,7 @@ git commit -m "feat: add salicru_equinox package skeleton and constants"
 
 No `author` key. `requirements` is an empty list (HA ships everything this skeleton needs).
 
-- [ ] **Step 2: Create root `hacs.json` with only the valid keys**
+- [x] **Step 2: Create root `hacs.json` with only the valid keys**
 
 ```json
 {
@@ -134,14 +134,14 @@ No `author` key. `requirements` is an empty list (HA ships everything this skele
 
 No `content_in_root`, no `filename`, no `render_readme`.
 
-- [ ] **Step 3: Verify both files parse and conform**
+- [x] **Step 3: Verify both files parse and conform**
 
 Run: `python3 -c "import json; m=json.load(open('custom_components/salicru_equinox/manifest.json')); assert m['domain']=='salicru_equinox' and m['config_flow'] is True and m['iot_class']=='cloud_polling' and 'author' not in m; h=json.load(open('hacs.json')); assert set(h)=={'name','homeassistant'} and h['homeassistant']=='2026.11.0'"`
 Expected: exit code 0.
 
   No new test: metadata files have no behavior; this command asserts the exact keys/values hassfest + HACS validation require (Review Focus 1 and 5). The full gate is the actions in Task 5.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add custom_components/salicru_equinox/manifest.json hacs.json
