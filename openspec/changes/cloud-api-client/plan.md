@@ -344,9 +344,9 @@ async def test_session_reused_while_token_valid(aioresponses):
         login_count += 1
         return CallbackResult(status=200, headers={"Set-Cookie": f"raw-token={token}; Path=/"})
 
-    aioresponses.get(CSRF_URL, payload={"csrfToken": "csrf-abc"})
-    aioresponses.post(LOGIN_URL, callback=login_cb)
-    aioresponses.get(REAL_TIME_URL, payload=REAL_TIME_PAYLOAD)
+    aioresponses.get(CSRF_URL, payload={"csrfToken": "csrf-abc"}, repeat=True)
+    aioresponses.post(LOGIN_URL, callback=login_cb, repeat=True)
+    aioresponses.get(REAL_TIME_URL, payload=REAL_TIME_PAYLOAD, repeat=True)
 
     client = SalicruEquinoxApiClient("user@example.com", "secret")
     await client.get_real_time(123)
@@ -365,9 +365,9 @@ async def test_relogin_when_token_near_expiry(aioresponses):
         login_count += 1
         return CallbackResult(status=200, headers={"Set-Cookie": f"raw-token={token}; Path=/"})
 
-    aioresponses.get(CSRF_URL, payload={"csrfToken": "csrf-abc"})
-    aioresponses.post(LOGIN_URL, callback=login_cb)
-    aioresponses.get(REAL_TIME_URL, payload=REAL_TIME_PAYLOAD)
+    aioresponses.get(CSRF_URL, payload={"csrfToken": "csrf-abc"}, repeat=True)
+    aioresponses.post(LOGIN_URL, callback=login_cb, repeat=True)
+    aioresponses.get(REAL_TIME_URL, payload=REAL_TIME_PAYLOAD, repeat=True)
 
     client = SalicruEquinoxApiClient("user@example.com", "secret")
     await client.get_real_time(123)
@@ -380,7 +380,7 @@ async def test_relogin_when_token_near_expiry(aioresponses):
 - [ ] **Step 2: Run tests to verify they fail**
 
 Run: `pytest tests/test_api.py -v -k "session_reused or relogin"`
-Expected: FAIL — `_ensure_authenticated` logs in on every call, so `login_count` is `2` in the first test.
+Expected: FAIL — `test_relogin_when_token_near_expiry` fails (`login_count` is `1`, not `2`): the provisional `_ensure_authenticated` reuses the token regardless of expiry; `test_session_reused_while_token_valid` already passes against it.
 
 - [ ] **Step 3: Implement `_token_exp` and `_ensure_authenticated` in `api.py`**
 
