@@ -148,7 +148,7 @@ git commit -m "feat(api): add error hierarchy and JWT exp decode"
   - `SalicruEquinoxApiClient._token(self) -> str | None` — returns the captured `raw-token` value, or `None`.
   - `SalicruEquinoxApiClient.close(self) -> None` — closes the session if the client owns it.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Append to `tests/test_api.py` (add imports at the top):
 ```python
@@ -209,21 +209,21 @@ async def test_login_posts_form_fields(aioresponses):
     assert captured["headers"]["Referer"] == f"{BASE_URL}/login"
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `pytest tests/test_api.py -v -k "login"`
 Expected: FAIL — `SalicruEquinoxApiClient` is not defined.
 
-- [ ] **Step 3: Implement `SalicruEquinoxApiClient.__init__`, `_login`, `_token`, `close` in `api.py`**
+- [x] **Step 3: Implement `SalicruEquinoxApiClient.__init__`, `_login`, `_token`, `close` in `api.py`**
 
 `__init__` stores `self._email`, `self._password`; when `session` is `None` it creates `aiohttp.ClientSession(cookie_jar=aiohttp.CookieJar())` and sets `self._owns_session = True`, otherwise `False`. `_login` first GETs `{BASE_URL}/api/auth/csrf` and reads `csrfToken` from the JSON body; then POSTs `{BASE_URL}/api/auth/callback/credentials` with form data `{"email": ..., "password": ..., "redirect": "false", "csrfToken": ..., "callbackUrl": f"{BASE_URL}/", "json": "true"}` and headers `Origin: {BASE_URL}` and `Referer: {BASE_URL}/login`. It then reads the `raw-token` cookie from the callback response (`response.cookies.get("raw-token")`; if the test mock does not surface `response.cookies`, parse the `Set-Cookie` header with `http.cookies.SimpleCookie`) and stores its `.value` in `self._token_value`; if absent or empty, raise `SalicruAuthError("No raw-token cookie after login")`. `_token` returns `self._token_value`. `close` closes the session only when `self._owns_session` is true.
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `pytest tests/test_api.py -v -k "login"`
 Expected: PASS (all three).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add custom_components/salicru_equinox/api.py tests/test_api.py
