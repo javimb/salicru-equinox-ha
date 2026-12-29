@@ -1,0 +1,17 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Salicru Equinox"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Salicru Equinox options"
+      }
+    }
+  },
+  "entity": {}
+}

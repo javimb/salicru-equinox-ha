@@ -1,0 +1,14 @@
+{
+  "domain": "salicru_equinox",
+  "name": "Salicru Equinox",
+  "categories": ["energy"],
+  "codeowners": ["@javimb"],
+  "config_flow": true,
+  "connectivity": ["cloud"],
+  "documentation": "https://github.com/javimb/salicru-equinox-ha",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/javimb/salicru-equinox-ha/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}
