@@ -2,13 +2,21 @@ import base64
 import json
 import time
 
+import pytest
+from aioresponses import CallbackResult
+
 from custom_components.salicru_equinox.api import (
     SalicruApiError,
     SalicruAuthError,
     SalicruConnectionError,
+    SalicruEquinoxApiClient,
     SalicruPlantError,
     _decode_jwt_exp,
 )
+from custom_components.salicru_equinox.const import BASE_URL
+
+CSRF_URL = f"{BASE_URL}/api/auth/csrf"
+LOGIN_URL = f"{BASE_URL}/api/auth/callback/credentials"
 
 
 def _make_jwt(exp):
@@ -41,3 +49,50 @@ def test_decode_jwt_exp_missing_claim_returns_none():
 
 def test_decode_jwt_exp_garbage_returns_none():
     assert _decode_jwt_exp("not-a-jwt") is None
+
+
+def _login_responses(aioresponses, token="test-token"):
+    aioresponses.get(CSRF_URL, payload={"csrfToken": "csrf-abc"})
+    headers = {"Set-Cookie": f"raw-token={token}; Path=/"} if token else {}
+    aioresponses.post(LOGIN_URL, status=200, headers=headers)
+
+
+async def test_login_captures_raw_token(aioresponses):
+    _login_responses(aioresponses, token="tok-123")
+    client = SalicruEquinoxApiClient("user@example.com", "secret")
+    await client._login()
+    assert client._token() == "tok-123"
+    await client.close()
+
+
+async def test_login_without_token_raises(aioresponses):
+    _login_responses(aioresponses, token=None)
+    client = SalicruEquinoxApiClient("user@example.com", "secret")
+    with pytest.raises(SalicruAuthError):
+        await client._login()
+    await client.close()
+
+
+async def test_login_posts_form_fields(aioresponses):
+    aioresponses.get(CSRF_URL, payload={"csrfToken": "csrf-abc"})
+    captured = {}
+
+    def cb(url, **kwargs):
+        captured["data"] = kwargs.get("data")
+        captured["headers"] = kwargs.get("headers", {})
+        return CallbackResult(status=200, headers={"Set-Cookie": "raw-token=tok; Path=/"})
+
+    aioresponses.post(LOGIN_URL, callback=cb)
+
+    client = SalicruEquinoxApiClient("user@example.com", "secret")
+    await client._login()
+    await client.close()
+
+    data = captured["data"]
+    assert data["email"] == "user@example.com"
+    assert data["password"] == "secret"
+    assert data["csrfToken"] == "csrf-abc"
+    assert data["redirect"] == "false"
+    assert data["json"] == "true"
+    assert captured["headers"]["Origin"] == BASE_URL
+    assert captured["headers"]["Referer"] == f"{BASE_URL}/login"

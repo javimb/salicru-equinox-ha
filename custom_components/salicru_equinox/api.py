@@ -2,7 +2,12 @@
 
 import base64
 import binascii
+import http.cookies
 import json
+
+import aiohttp
+
+from custom_components.salicru_equinox.const import BASE_URL
 
 
 class SalicruApiError(Exception):
@@ -42,3 +47,69 @@ def _decode_jwt_exp(token: str) -> float | None:
         binascii.Error,
     ):
         return None
+
+
+def _raw_token_cookie_value(response: aiohttp.ClientResponse) -> str | None:
+    """Return the ``raw-token`` cookie value from a response, or ``None``."""
+    cookie = response.cookies.get("raw-token")
+    if cookie is None:
+        set_cookie = response.headers.get("Set-Cookie")
+        if set_cookie:
+            jar = http.cookies.SimpleCookie()
+            jar.load(set_cookie)
+            cookie = jar.get("raw-token")
+    return cookie.value if cookie is not None else None
+
+
+class SalicruEquinoxApiClient:
+    """Async client for the Salicru EQUINOX cloud API."""
+
+    def __init__(
+        self,
+        email: str,
+        password: str,
+        session: aiohttp.ClientSession | None = None,
+    ) -> None:
+        self._email = email
+        self._password = password
+        self._token_value: str | None = None
+        if session is None:
+            self._session = aiohttp.ClientSession(cookie_jar=aiohttp.CookieJar())
+            self._owns_session = True
+        else:
+            self._session = session
+            self._owns_session = False
+
+    async def _login(self) -> None:
+        async with self._session.get(f"{BASE_URL}/api/auth/csrf") as response:
+            csrf_token = (await response.json())["csrfToken"]
+
+        form = {
+            "email": self._email,
+            "password": self._password,
+            "redirect": "false",
+            "csrfToken": csrf_token,
+            "callbackUrl": f"{BASE_URL}/",
+            "json": "true",
+        }
+        headers = {
+            "Origin": BASE_URL,
+            "Referer": f"{BASE_URL}/login",
+        }
+        async with self._session.post(
+            f"{BASE_URL}/api/auth/callback/credentials",
+            data=form,
+            headers=headers,
+        ) as response:
+            token = _raw_token_cookie_value(response)
+
+        if not token:
+            raise SalicruAuthError("No raw-token cookie after login")
+        self._token_value = token
+
+    def _token(self) -> str | None:
+        return self._token_value
+
+    async def close(self) -> None:
+        if self._owns_session:
+            await self._session.close()
