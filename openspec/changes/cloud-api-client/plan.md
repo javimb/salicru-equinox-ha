@@ -245,7 +245,7 @@ git commit -m "feat(api): add NextAuth login flow"
   - `SalicruEquinoxApiClient.get_plant(self, plant_id: int) -> dict[str, Any]`
   - `SalicruEquinoxApiClient._request(self, method: str, url: str) -> dict[str, Any]` — ensures auth, sends the request with the auth headers, returns the decoded JSON body.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Append to `tests/test_api.py`:
 ```python
@@ -296,21 +296,21 @@ async def test_get_plant_returns_json_and_headers(aioresponses):
     assert captured["headers"]["Platform-Referer"] == "EquinoxWeb"
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `pytest tests/test_api.py -v -k "real_time or plant"`
 Expected: FAIL — `get_real_time` / `get_plant` are not defined.
 
-- [ ] **Step 3: Implement `_request`, `get_real_time`, `get_plant` in `api.py`**
+- [x] **Step 3: Implement `_request`, `get_real_time`, `get_plant` in `api.py`**
 
 `get_real_time(plant_id)` returns `self._request("GET", f"{API_URL}/plants/{plant_id}/realTime")`; `get_plant(plant_id)` returns `self._request("GET", f"{API_URL}/plants/{plant_id}")`. `_request` first calls `_ensure_authenticated()` (add the method in this task as: if `_token()` is falsy, `await self._login()`; Task 4 refines it), then `await self._session.request(method, url, headers={"Authorization": f"Bearer {self._token()}", "Platform-Referer": "EquinoxWeb", "User-Agent": USER_AGENT})`, reads the body, and returns `await response.json()`. Import `USER_AGENT` from `const`.
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `pytest tests/test_api.py -v -k "real_time or plant"`
 Expected: PASS (both).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add custom_components/salicru_equinox/api.py tests/test_api.py
