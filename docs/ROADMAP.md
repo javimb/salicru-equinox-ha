@@ -1,0 +1,242 @@
+# Roadmap — Salicru Equinox for Home Assistant
+
+*Implements: [`docs/PRD.md`](PRD.md) · rev. 2026-12-28 · status: ready for implementation*
+
+This document decomposes the PRD into a sequence of **OpenSpec changes**. Each section is one
+change, sized to fit a single `openspec` change (proposal → specs → design → tasks → apply →
+verify → archive). Changes are ordered by dependency and must be implemented in order.
+
+> **How to execute:** start each change with `/opsx:new` (or `openspec new change`). The
+> `openspec-superpowers` schema is active in this repo, so each change flows
+> brainstorm → design → proposal → specs → plan → apply → verify → retrospective → PR.
+> Apply uses git worktrees + `subagent-driven-development` (TDD per task).
+
+**Global constraints (apply to every change):**
+
+- Domain `salicru_equinox`; package `custom_components/salicru_equinox/`; repo `salicru-equinox-ha`.
+- Name "Salicru Equinox"; licence MIT; version `1.0.0`; `codeowners` = maintainer handle; no `author` key in manifest.
+- Read-only: no writes, no zero-injection control, no inverter settings (D3).
+- No battery entities; ignore `dailyBattery*`, `stateOfCharge`, `powerBattery`, `powerBackup`, `dailyGenerationPV`, `powerDailyGenerationPV`, `dailyTake`, `dailyConsumptionGrid`, `gridEnergy`, `hasSomePRMeasure`, `plantPR`, `invertersPR`, `irr`.
+- Expose API fields **as-is**; never derive one field from another (§8).
+- No secrets in logs: never log password, `raw-token`, or full responses.
+- English source language (`translations/en.json`) + Spanish (`translations/es.json`); README in English with a short Spanish section (D9).
+- Never copy code from the community add-on (it has no licence).
+
+---
+
+## Change 1 — Project scaffolding & packaging
+
+**PRD refs:** §2 (UI-only install, any HA install type), §5 (layout), §7 (repo/packaging),
+D1, D8, D10, D11.
+
+**Goal:** an installable custom-integration skeleton whose CI gates pass and which HACS can load.
+
+**Working items:**
+
+- [ ] Create `custom_components/salicru_equinox/` layout: `manifest.json`, `const.py`,
+      `__init__.py`, `config_flow.py`, `coordinator.py`, `api.py`, `sensor.py`,
+      `binary_sensor.py`, `brand/icon.png`, `translations/en.json`, `translations/es.json`.
+- [ ] `const.py`: `DOMAIN = "salicru_equinox"`, endpoints
+      (`https://equinox.salicru.com`, `https://api.equinox.salicru.com`), defaults
+      (`POLL_INTERVAL = 300`, `MIN_POLL_INTERVAL = 60`, `STALE_THRESHOLD` 2 h), static `User-Agent`.
+- [ ] `manifest.json` per §7: `domain`, `name: "Salicru Equinox"`, `version: "1.0.0"`,
+      `documentation`, `issue_tracker`, `codeowners`, `requirements` (stdlib/none),
+      `integration_type: "hub"`, `config_flow: true`, `iot_class: "cloud_polling"`,
+      `categories: ["energy"]`, `connectivity: ["cloud"]`. No `author` key.
+- [ ] `hacs.json`: `{"name": "Salicru Equinox", "homeassistant": "2026.11.0"}` (no `content_in_root`, no `render_readme`).
+- [ ] `LICENSE` (MIT, human author) and `brand/icon.png` (simple sun — **not** the Salicru trademark logo, D8).
+- [ ] `.github/workflows/`: **hassfest** and **HACS/Marketplace validation** actions.
+- [ ] Skeleton `README.md` (title + one-line description) and `translations` stubs (empty `entity`/`config`/`options` keys).
+
+**Acceptance:** `hassfest` and HACS validation actions pass on CI; `manifest.json` + `hacs.json` accepted.
+**Depends on:** — (first).
+
+---
+
+## Change 2 — Cloud API client (authentication + data fetch)
+
+**PRD refs:** §4 (API reference), §5 (`api.py`), D2, D3.
+
+**Goal:** a thin async HTTP client that authenticates with NextAuth and fetches `realTime` and `plant`.
+
+**Working items:**
+
+- [ ] `api.py`: CSRF fetch (`GET /api/auth/csrf`, keep cookie jar), credentials callback
+      (`POST /api/auth/callback/credentials`, form-encoded, `Origin`/`Referer` headers),
+      capture `raw-token` cookie (JWT).
+- [ ] Authenticated GETs: `Authorization: Bearer <raw-token>` **and** `Platform-Referer: EquinoxWeb`.
+- [ ] Methods: `get_real_time(plant_id)` → `/plants/{id}/realTime`, `get_plant(plant_id)` → `/plants/{id}`.
+- [ ] Session reuse: keep `raw-token` (JWT with `exp`); re-login when expired.
+- [ ] Login success = `raw-token` cookie present **and** first API call returns 200 (HTTP 200 alone is insufficient).
+- [ ] No secret logging; static `User-Agent`; do **not** call `POST /plants` or plant-list endpoints.
+- [ ] `tests/` fixtures: sanitised JSON for `/plants/{id}/realTime` and `/plants/{id}`
+      (no real addresses/coordinates/emails/plant IDs/serial numbers). Mock the HTTP client.
+- [ ] Tests: CSRF → login → GET flow, `raw-token` extraction, re-login on expiry, error surfacing (network/5xx/401).
+
+**Acceptance:** client authenticates and returns parsed JSON for both endpoints; tests pass; secrets never logged.
+**Depends on:** Change 1 (package + `const.py`).
+
+---
+
+## Change 3 — Config, reauth & options flows
+
+**PRD refs:** §2 (one entry per plant), §5 (config flow), D3, D12.
+
+**Goal:** a single-step UI config flow with connection test, plus reauth and options flows.
+
+**Working items:**
+
+- [ ] `config_flow.py`: single step `email`, `password`, `plant_id` (positive integer, spaces stripped).
+- [ ] Connection test before save, mapping errors: `invalid_auth` (login fails),
+      `invalid_plant` (plant 401/404 for the account), `cannot_connect` (network/5xx).
+- [ ] `unique_id = str(plant_id)`.
+- [ ] Reauth flow: `email` (prefilled) + `password`.
+- [ ] Options flow: `poll_interval` (int seconds, min 60, default 300).
+- [ ] Config-entry title + plant device name: `plant.name` (fallback `Salicru Equinox {plant_id}`).
+- [ ] `translations/en.json` + `es.json`: config/options/reauth step labels and error strings.
+- [ ] Tests: each error path, `unique_id`, reauth prefilled email, options validation (min 60).
+
+**Acceptance:** flow validates and stores an entry; all error paths map correctly; tests pass.
+**Depends on:** Change 2 (connection test uses the API client).
+
+---
+
+## Change 4 — Data coordinator (refresh, staleness, session handling)
+
+**PRD refs:** §5 (coordinator), §6 (availability truth table, D6), §8 (night behaviour), D6, D12.
+
+**Goal:** a `DataUpdateCoordinator` with all-or-nothing refresh, the 2 h staleness rule, and auth escalation.
+
+**Working items:**
+
+- [ ] `coordinator.py`: `DataUpdateCoordinator[SalicruEquinoxData]`; each refresh does
+      `realTime` + `plant` (two GETs, same session), **all-or-nothing** — any failure raises
+      `UpdateFailed` and keeps the previous snapshot.
+- [ ] Data model + **defensive parsing** for every field: `timestamp`, `daily*`, `power*`,
+      `inverterAlarms`, `errorMessages` (JSON-encoded string), `plant.devices`, `plant.status`
+      → never an exception (missing/null → treat as stale/empty).
+- [ ] Staleness helper: sample is stale when `timestamp` is missing/null or older than **2 h**.
+- [ ] Auth escalation: on API **401 → re-login once**; `ConfigEntryAuthFailed` only when re-login
+      can't produce a `raw-token` (bad credentials). Network/5xx and plant-endpoint 401/403/404
+      stay `UpdateFailed` (no reauth).
+- [ ] Options update listener: on `poll_interval` change, set `coordinator.update_interval` and request a refresh.
+- [ ] `async_unload_entry` in `__init__.py`: unload platforms, cancel the coordinator timer.
+- [ ] Polite client: one cycle per interval, never below 60 s.
+- [ ] Tests: all-or-nothing (one endpoint fails → no partial update), 2 h staleness rule
+      (including "timestamp keeps advancing overnight → rule does not fire", §8), 401 → re-login
+      once → `ConfigEntryAuthFailed`, network error → `UpdateFailed`, defensive parsing of null/missing fields.
+
+**Acceptance:** coordinator refreshes correctly; staleness + auth escalation covered by tests.
+**Depends on:** Change 3 (entry data) + Change 2 (client).
+
+---
+
+## Change 5 — Sensor platform (plant sensors + inverter power)
+
+**PRD refs:** §5 (devices, unique_id), §6 (entities), §8 (night behaviour), D4, D5, D7.
+
+**Goal:** all plant-level sensors with correct `device_class`/`state_class`/units/precision/availability.
+
+**Working items:**
+
+- [ ] `sensor.py` — 12 fixed sensors + N `inverter_power` sensors, per §6:
+      `plant_power`, `inverter_power`, `daily_generation`, `daily_consumption`, `import_energy`,
+      `export_energy`, `self_consumption`, `grid_power`, `plant_demand`, `alarm_count`, `alarms`,
+      `plant_status`, `last_update`.
+- [ ] Energy sensors `daily_generation`/`daily_consumption`/`import_energy`/`export_energy`/
+      `self_consumption`: `device_class: energy`, `state_class: total_increasing`, unit kWh (D4).
+- [ ] Power sensors: `device_class: power`, `state_class: measurement`, unit kW; display precision 3 (kW) / 2 (kWh).
+- [ ] Explicit `native_unit_of_measurement` on every sensor (device_class alone sets no unit).
+- [ ] Availability truth table: `CoordinatorEntity` + staleness rule for measurement/energy +
+      `last_update`; diagnostics (`alarm_count`, `alarms`, `plant_status`) available while refresh succeeds.
+- [ ] `alarms`: JSON-encoded list; `unknown` when empty. `plant_status`: pass through
+      `NORMAL`/`WARNING`/`OFFLINE` (do not map, do not treat WARNING as alarm — §8).
+- [ ] `last_update`: `timestamp` epoch ms → timezone-aware **UTC** datetime, `device_class: timestamp`.
+- [ ] Device model + **unique_id scheme**: plant device (identifiers `(DOMAIN, str(plant_id))`,
+      manufacturer `Salicru`, model `devices[0].inverters[0].model`, `sw_version` `devices[0].firmware`,
+      serial `devices[0].iotId` → fallback `inverters[0].sn`); inverter sub-device (`via_device` plant,
+      identifiers `(DOMAIN, f"{plant_id}_{sn}")`, serial `inverters[].sn`), matched to
+      `invertersProps[]` by `serialNumber` (fallback: index; no match → no sub-device/sensor).
+      `unique_id`: `f"{plant_id}_{key}"` / `f"{plant_id}_{inverter_sn}_inverter_power"` (never name-derived).
+- [ ] `entity_category: diagnostic` for diagnostics; `entity_registry_enabled_by_default` normal.
+- [ ] `translations` entity names (en/es).
+- [ ] Sanitised alarm-list samples in `tests/`.
+- [ ] Tests: states, units, `device_class`, `state_class`, `unique_id`s, device info, staleness
+      availability, defensive parsing, as-is values (§8), `isUpdated:false` still shows data.
+
+**Acceptance:** all sensors exposed with correct semantics; Energy-dashboard sensors usable out of the box; tests pass.
+**Depends on:** Change 4 (data model + coordinator).
+
+---
+
+## Change 6 — Binary sensor (plant connected)
+
+**PRD refs:** §5 (`binary_sensor.py`), §6 (`plant_connected`), §8 (night behaviour), D6, D7.
+
+**Goal:** a `plant_connected` binary sensor encoding connectivity.
+
+**Working items:**
+
+- [ ] `binary_sensor.py`: `plant_connected`, `device_class: connectivity`.
+- [ ] State: `on` only when `timestamp` fresh **and** `plant.devices` non-empty **and** every
+      device `status == "CONNECTED"`; otherwise `off`. Missing/null/empty `plant.devices` → `off`.
+- [ ] Availability: stays available even with a stale sample (reports `off` instead of `unavailable`).
+- [ ] Reuse plant device info from Change 5.
+- [ ] `translations` entity name (en/es).
+- [ ] Tests: on/off logic, stale-but-available, empty-devices → off, §8 (devices stay CONNECTED /
+      `hasHeartbeat` true / `inverterAlarms` empty after sunset).
+
+**Acceptance:** binary sensor follows the truth table; tests pass.
+**Depends on:** Change 5 (device info).
+
+---
+
+## Change 7 — Documentation & release
+
+**PRD refs:** §7 (README, energy setup, automation, disclaimer), §9 (references), D5, D8, D9, D10, D11.
+
+**Goal:** complete documentation and a tagged `1.0.0` release.
+
+**Working items:**
+
+- [ ] `README.md` — install steps via Marketplace URL; configuration (Plant ID from
+      `equinox.salicru.com/plant/<id>/measures`); note it is **monitoring, not real-time control**
+      (5-min cadence); optional hardening (dedicated EQUINOX account as `sharedUser`).
+- [ ] README **Energy panel setup** (step by step): sidebar → Energy / Settings → Dashboards →
+      Energy; `daily_generation` → Solar production, `import_energy` → Grid consumption,
+      `export_energy` → Grid return; explain why `daily_consumption` is **not** added
+      (consumption = solar + import − export; adding it double counts). kW sensors have no slot.
+- [ ] Example automation: alert when `plant_power` is 0 at midday while the sun is up.
+- [ ] D8 disclaimer: unofficial, uses Salicru's private web API, can break at any time, no affiliation.
+- [ ] Short Spanish section in README (D9).
+- [ ] `CHANGELOG.md` (optional) and references section (§9).
+- [ ] Verify `manifest.json` `version` matches the release tag; tag `1.0.0` (SemVer).
+- [ ] Final gates: hassfest + HACS validation + full pytest suite green.
+
+**Acceptance:** README complete per §7; release `1.0.0` tagged; all CI gates green.
+**Depends on:** Changes 1–6.
+
+---
+
+## Traceability
+
+| PRD section / decision | Change(s) |
+|---|---|
+| §2 Goals & non-goals | 1, 3, 5, 7 (non-goals → global constraints) |
+| §3 D1 (custom integration) | 1 |
+| §3 D2 (cloud API), D3 (read-only) | 2 |
+| §3 D4 (energy/`total_increasing`) | 5 |
+| §3 D5 (Energy dashboard, no double count) | 5, 7 |
+| §3 D6 (2 h staleness rule) | 4, 5, 6 |
+| §3 D7 (diagnostics only) | 5, 6 |
+| §3 D8 (icon + disclaimer) | 1, 7 |
+| §3 D9 (en + es translations) | 1, 3, 5, 6, 7 |
+| §3 D10 (repo/domain/licence/codeowners) | 1 |
+| §3 D11 (Marketplace distribution) | 1, 7 |
+| §3 D12 (`poll_interval` 300/60) | 3, 4 |
+| §4 API reference (auth + endpoints) | 2 |
+| §5 Integration design | 2, 3, 4, 5, 6 |
+| §6 Entities + availability truth table | 5, 6 |
+| §7 Repo, packaging, quality gates | 1, 5 (tests), 7 |
+| §8 Night behaviour | 4, 5, 6 |
+| §9 References | 7 |
