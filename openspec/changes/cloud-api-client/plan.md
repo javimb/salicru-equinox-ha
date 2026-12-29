@@ -410,7 +410,7 @@ git commit -m "feat(api): reuse session and re-login on token expiry"
 - Consumes: `_request`, `_login`, the error classes (Tasks 1–4).
 - Produces: the finalized error mapping inside `_request` and `_login`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Append to `tests/test_api.py` (add `import aiohttp` at the top):
 ```python
@@ -466,26 +466,26 @@ async def test_no_secrets_in_logs_or_errors(aioresponses, caplog):
     assert token not in text
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `pytest tests/test_api.py -v -k "raises or no_secrets"`
 Expected: FAIL — non-200 responses and network errors currently escape as raw `aiohttp` exceptions, not the typed ones.
 
-- [ ] **Step 3: Implement error mapping in `_request` and `_login` in `api.py`**
+- [x] **Step 3: Implement error mapping in `_request` and `_login` in `api.py`**
 
 In `_request`: wrap the `self._session.request(...)` call in `try/except aiohttp.ClientError` (covers `ClientConnectionError`, `ServerTimeoutError`, etc.) → raise `SalicruConnectionError(str(e)) from e`. On the response, before parsing the body, map the status: `401` → `SalicruAuthError`; `403`/`404` → `SalicruPlantError`; `>= 500` → `SalicruConnectionError`. Each exception message includes the status and URL only — never the body. In `_login`, a non-2xx callback response or a missing cookie raises `SalicruAuthError` with no password or token in the message. Ensure no `_LOGGER` call logs `self._password`, `self._token_value`, or the full response body (log at most the URL and status).
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `pytest tests/test_api.py -v -k "raises or no_secrets"`
 Expected: PASS (all five).
 
-- [ ] **Step 5: Run the full suite**
+- [x] **Step 5: Run the full suite**
 
 Run: `pytest tests/ -v`
 Expected: PASS (all tests from Tasks 1–5).
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add custom_components/salicru_equinox/api.py tests/test_api.py
