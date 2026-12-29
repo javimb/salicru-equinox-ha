@@ -38,7 +38,7 @@ The repository SHALL provide a root-level `hacs.json` file containing exactly `{
 
 ### Requirement: Translation stubs
 
-The package SHALL provide Home Assistant translation files in English (`translations/en.json`) and Spanish (`translations/es.json`), each with empty `config`, `options`, and `entity` keys.
+The package SHALL provide Home Assistant translation files in English (`translations/en.json`) and Spanish (`translations/es.json`), each with minimal config-flow and options-flow step content (`config.step.user` and `options.step.init`) plus an empty `entity` section.
 
 #### Scenario: Translations validate
 - **WHEN** hassfest validates the translation files

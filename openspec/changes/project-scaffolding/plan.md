@@ -108,16 +108,16 @@ git commit -m "feat: add salicru_equinox package skeleton and constants"
 {
   "domain": "salicru_equinox",
   "name": "Salicru Equinox",
-  "version": "1.0.0",
-  "documentation": "https://github.com/javimb/salicru-equinox-ha",
-  "issue_tracker": "https://github.com/javimb/salicru-equinox-ha/issues",
-  "codeowners": ["@javimb"],
-  "requirements": [],
-  "integration_type": "hub",
-  "config_flow": true,
-  "iot_class": "cloud_polling",
   "categories": ["energy"],
-  "connectivity": ["cloud"]
+  "codeowners": ["@javimb"],
+  "config_flow": true,
+  "connectivity": ["cloud"],
+  "documentation": "https://github.com/javimb/salicru-equinox-ha",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/javimb/salicru-equinox-ha/issues",
+  "requirements": [],
+  "version": "1.0.0"
 }
 ```
 
@@ -160,17 +160,29 @@ git commit -m "feat: add manifest and hacs metadata"
 - Consumes: none.
 - Produces: `translations/` directory that hassfest validates; Changes 3/5/6 fill in real keys.
 
-- [x] **Step 1: Create `translations/en.json` with empty section keys**
+- [x] **Step 1: Create `translations/en.json` with minimal config-flow step content**
 
 ```json
 {
-  "config": {},
-  "options": {},
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Salicru Equinox"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Salicru Equinox options"
+      }
+    }
+  },
   "entity": {}
 }
 ```
 
-- [x] **Step 2: Create `translations/es.json` with the same empty section keys**
+- [x] **Step 2: Create `translations/es.json` with the same minimal config-flow step content**
 
 Identical content to `en.json` (the Spanish text arrives in Change 3/5/6).
 
@@ -179,7 +191,7 @@ Identical content to `en.json` (the Spanish text arrives in Change 3/5/6).
 Run: `python3 -c "import json; assert all(list(json.load(open(p)))==['config','options','entity'] for p in ('custom_components/salicru_equinox/translations/en.json','custom_components/salicru_equinox/translations/es.json'))"`
 Expected: exit code 0.
 
-  No new test: translation stubs are data, not behavior. This asserts valid JSON with the exact empty `config`/`options`/`entity` keys the ROADMAP requires and hassfest accepts (Review Focus 2).
+  No new test: translation stubs are data, not behavior. This asserts valid JSON with the three top-level `config`/`options`/`entity` keys; hassfest additionally requires `config.step` and `options.step` content (Review Focus 2), which the CI gate in Task 5 verifies.
 
 - [x] **Step 4: Commit**
 

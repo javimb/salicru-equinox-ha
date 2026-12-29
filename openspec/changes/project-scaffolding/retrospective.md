@@ -52,7 +52,13 @@ cd22717 docs(openspec): add verification report
 
 ## 2. Misses
 
+> **Update 2026-12-29**: CI (GitHub Actions) caught three additional misses after this retro was written — see the forward-pointer below each; these were not visible to any per-task or final review and only the CI gate surfaced them.
+
 - 🟡 [painful | evidence: plan.md Task 3 Step 3, fixed in 14fa570] The plan's Task 3 verification one-liner was invalid Python (`assert` inside a list comprehension) — a latent plan defect that only surfaced when the implementer ran it.
+- 🟡 [painful | evidence: `.github/workflows/hassfest.yaml`, fixed in 2bf6176] The plan specified `home-assistant/actions/hassfest@main`, but that repo's default branch is `master` — hassfest could not resolve the action until fixed to `@master`.
+- 🟡 [painful | evidence: `manifest.json`, fixed post-PR] The manifest's keys were not sorted (`domain`, `name`, then alphabetical), which hassfest rejects.
+- 🟡 [painful | evidence: `translations/en.json` + `es.json`, fixed post-PR] The spec/plan required "empty `config`/`options`/`entity` keys", but hassfest requires `config.step` and `options.step` content — the empty-keys wording was wrong.
+- 🟡 [painful | evidence: HACS validation run] HACS repo-metadata checks (description, license, topics) fail until the GitHub repo has a description/topics and the LICENSE lands in the default branch (merge).
 - 🟡 [painful | evidence: spec.md "Integration is discoverable", fixed in b85bcf9] The spec's discoverability scenario claimed Home Assistant "loads the integration from the UI without error", which a `config_flow: true` manifest with no ConfigFlow/setup entry cannot satisfy — an overclaim caught only at final review.
 - 📌 [nit | evidence: plan.md §Final verification, fixed in b85bcf9] The plan's final-verification command used the invalid `openspec validate --change` flag.
 - 📌 [nit | evidence: untracked `custom_components/salicru_equinox/__pycache__/`] The repo has no `.gitignore`, so `__pycache__` from the verification import appeared as untracked noise (out of scope; deferred).
