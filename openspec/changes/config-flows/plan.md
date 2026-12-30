@@ -45,7 +45,7 @@
 **Interfaces:**
 - Produces: a test environment where `hass` fixtures from `pytest-homeassistant-custom-component` work and existing `aioresponses` tests still pass.
 
-- [ ] **Step 1: Update `requirements_test.txt`**
+- [x] **Step 1: Update `requirements_test.txt`**
 
 Contents:
 ```text
@@ -58,19 +58,19 @@ habluetooth<10
 ```
 Remove the `aiohttp<3.14` pin.
 
-- [ ] **Step 2: Update `pytest.ini`**
+- [x] **Step 2: Update `pytest.ini`**
 
 Add `asyncio_default_fixture_loop_scope = function` under `[pytest]`. Keep `asyncio_mode = auto`, `testpaths = tests`, `pythonpath = .`.
 
-- [ ] **Step 3: Create `tests/conftest.py`**
+- [x] **Step 3: Create `tests/conftest.py`**
 
 Add a compatibility shim for `aioresponses 0.7.9` under `aiohttp 3.14`: subclass `aiohttp.ClientResponse` so `__init__(self, method, url, **kwargs)` sets `kwargs.setdefault("stream_writer", Mock())` before calling `super().__init__`, then assign it to `aioresponses.core.ClientResponse` at import time. Include a short docstring explaining why.
 
-- [ ] **Step 4: Verify**
+- [x] **Step 4: Verify**
 
 No new test: test infrastructure only; run `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q` and confirm the existing 19 API tests pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add custom_components/salicru_equinox/requirements_test.txt pytest.ini tests/conftest.py
