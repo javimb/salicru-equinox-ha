@@ -211,7 +211,7 @@ git commit -m "feat(coordinator): add refresh with auth escalation"
   - `async_setup_entry(hass, entry) -> bool`
   - `async_unload_entry(hass, entry) -> bool`
   - options update listener function
-- Produces minimal `async_setup_entry(hass, entry) -> bool` returning `True` in `sensor.py` and `binary_sensor.py` placeholders.
+- Produces minimal `async_setup_entry(hass, entry, async_add_entities) -> bool` returning `True` in `sensor.py` and `binary_sensor.py` placeholders.
 
 - [ ] **Step 1: Write failing lifecycle tests**
 
@@ -246,7 +246,7 @@ In `__init__.py`:
   - `await coordinator.async_shutdown()`;
   - `await coordinator.client.close()`;
   - return `True`.
-- `sensor.py` and `binary_sensor.py`: keep placeholder docstring and add `async def async_setup_entry(hass, entry) -> bool: return True` (brief comment why placeholder exists until Changes 5–6).
+- `sensor.py` and `binary_sensor.py`: keep placeholder docstring and add `async def async_setup_entry(hass, entry, async_add_entities) -> bool: return True` (brief comment why placeholder exists until Changes 5–6).
 - No secrets logged.
 
 - [ ] **Step 4: Run tests to verify GREEN**

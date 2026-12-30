@@ -87,7 +87,7 @@ No secrets are logged; exception messages contain no email, password, or token.
 4. `await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)`.
 5. Return `True`.
 
-Placeholder `sensor.py` and `binary_sensor.py` get minimal `async_setup_entry(hass, entry)` returning `True` so forwarding succeeds until Changes 5–6 replace them.
+Placeholder `sensor.py` and `binary_sensor.py` get minimal `async_setup_entry(hass, entry, async_add_entities)` returning `True` so forwarding succeeds until Changes 5–6 replace them.
 
 `async_unload_entry(hass, entry)`: unload platforms via `async_unload_platforms(entry, PLATFORMS)`; when unloaded, `await coordinator.async_shutdown()` (cancels the refresh timer and debouncer; also registered by the coordinator on config entry unload), `await coordinator.client.close()`, return `True`; otherwise return `False`.
 
