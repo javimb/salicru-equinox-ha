@@ -110,7 +110,7 @@ git commit -m "docs(changelog): add 1.0.0 release entry"
 **Interfaces:**
 - Produces annotated git tag `1.0.0` on the release commit, pushed to `origin`.
 
-- [ ] **Step 1: Verify manifest version and release gates**
+- [x] **Step 1: Verify manifest version and release gates**
 
 No new test: release metadata and tag only. Verification:
 - Confirm `custom_components/salicru_equinox/manifest.json` `version` is `"1.0.0"`.
@@ -118,13 +118,13 @@ No new test: release metadata and tag only. Verification:
 - Run `openspec validate --all --strict --json` (expect all valid).
 - Confirm the repository workflows `.github/workflows/hassfest.yaml` and `.github/workflows/hacs.yaml` run on push and report success for the release commit (check the GitHub Actions results for the pushed branch/PR; if either fails, fix the cause before tagging).
 
-- [ ] **Step 2: Create and push tag**
+- [x] **Step 2: Create and push tag**
 
 ```bash
 git tag -a 1.0.0 -m "Release 1.0.0"
 git push origin 1.0.0
 ```
 
-- [ ] **Step 3: Verify tag**
+- [x] **Step 3: Verify tag**
 
 Run `git tag --list '1.0.0'` and `git ls-remote --tags origin 1.0.0` and confirm both show the tag pointing at the release commit.
