@@ -198,11 +198,11 @@ git commit -m "feat(sensor): add inverter power sensors and sub-devices"
 **Interfaces:**
 - Produces `entity.sensor.<key>.name` for all 13 sensor keys (`plant_power`, `inverter_power`, `daily_generation`, `daily_consumption`, `import_energy`, `export_energy`, `self_consumption`, `grid_power`, `plant_demand`, `alarm_count`, `alarms`, `plant_status`, `last_update`).
 
-- [ ] **Step 1: Update both translation files**
+- [x] **Step 1: Update both translation files**
 
 Add the `entity.sensor` block per design D6 table to `en.json` and `es.json`, keeping JSON valid and identical key structure. Leave all existing `config`/`options` keys unchanged.
 
-- [ ] **Step 2: Verify JSON, keys, and tests**
+- [x] **Step 2: Verify JSON, keys, and tests**
 
 No new test: translation strings are static UI labels; run:
 - `python3 -m json.tool custom_components/salicru_equinox/translations/en.json > /dev/null`
@@ -210,7 +210,7 @@ No new test: translation strings are static UI labels; run:
 - confirm both files define the same 13 `entity.sensor` keys with a small Python structural check
 - `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q` (full suite green)
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add custom_components/salicru_equinox/translations/en.json custom_components/salicru_equinox/translations/es.json
