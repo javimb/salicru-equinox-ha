@@ -49,7 +49,7 @@
   - `build_entities(entry, data) -> list[SalicruEquinoxSensor]` (initially returns the 8 fixed sensors above).
 - `async_setup_entry(hass, entry, async_add_entities)` reads `coordinator = entry.runtime_data`, adds `build_entities(entry, coordinator.data)` when data is not `None`, and returns `None`.
 
-- [ ] **Step 1: Write failing sensor tests**
+- [x] **Step 1: Write failing sensor tests**
 
 Create `tests/test_sensor.py` with `pytestmark = pytest.mark.usefixtures("enable_custom_integrations")` and:
 - A `FakeClient` (single-use outcome queues for `get_real_time`, `get_plant`, `reauthenticate`, plus `close`, like `tests/test_init.py`) and a helper that patches `salicru_equinox.SalicruEquinoxApiClient`, creates a `MockConfigEntry` with `title="Home Plant"`, `data={CONF_EMAIL: "user@example.com", CONF_PASSWORD: "secret", CONF_PLANT_ID: 123}`, adds it with `entry.add_to_hass(hass)`, calls `await hass.config_entries.async_setup(entry.entry_id)` + `await hass.async_block_till_done()`, and returns the entry/client; tests unload the entry.
@@ -65,12 +65,12 @@ Create `tests/test_sensor.py` with `pytestmark = pytest.mark.usefixtures("enable
   - plant device registry entry has identifiers `{(DOMAIN, "123")}`, name `Home Plant`, manufacturer `Salicru`, model from `devices[0].inverters[0].model`, sw_version from `devices[0].firmware`, serial from `devices[0].iotId`; a second test covers IoT ID fallback to `devices[0].inverters[0].sn` and omission when both are missing (e.g. assertion that `serial_number` is `None`).
 - Use clean payload shaping (e.g. a helper building a real_time dict and plant dict) so each test sets only relevant fields.
 
-- [ ] **Step 2: Run tests to verify RED**
+- [x] **Step 2: Run tests to verify RED**
 
 Run: `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q tests/test_sensor.py`
 Expected: FAIL — placeholder sensor platform adds no entities.
 
-- [ ] **Step 3: Implement sensor base, plant device info, measurement/energy sensors, and setup**
+- [x] **Step 3: Implement sensor base, plant device info, measurement/energy sensors, and setup**
 
 Implement design D1, D2, D3 (measurement/energy rows only), and D5 in `sensor.py`:
 - Use `CoordinatorEntity[SalicruEquinoxCoordinator]` and `SensorEntity`; `_attr_has_entity_name = True`; translation keys per sensor key.
@@ -81,12 +81,12 @@ Implement design D1, D2, D3 (measurement/energy rows only), and D5 in `sensor.py
 - `async_setup_entry` adds `build_entities(entry, coordinator.data)` when data exists and returns `None`.
 - Do not log payloads or secrets.
 
-- [ ] **Step 4: Run tests to verify GREEN**
+- [x] **Step 4: Run tests to verify GREEN**
 
 Run: `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q tests/test_sensor.py`
 Expected: PASS. Then run full suite `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q` and confirm all pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add custom_components/salicru_equinox/sensor.py tests/test_sensor.py
