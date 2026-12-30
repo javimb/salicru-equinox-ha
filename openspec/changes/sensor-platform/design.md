@@ -85,7 +85,7 @@ Helpers:
   - Return `None` when neither matches.
 - For each flattened inverter with a matched props entry, create one `SalicruInverterPowerSensor`:
   - `native_value = props.output_power`
-  - `serialNumber` extra state attribute = `props.serial_number` (API field as-is; may be `None`)
+  - `serialNumber` extra state attribute = `props.serial_number` (API field as-is; may be `None`) when matched; if a later refresh has no matching props entry, the sensor stays available, reports `unknown`, and omits the attribute
   - `device_info`: sub-device with `identifiers = {(DOMAIN, f"{plant_id}_{sn}")}` when `inverter.sn` is a non-empty string, else `{(DOMAIN, f"{plant_id}_{index}")}`; `name = f"Inverter {sn}"` or `f"Inverter {index}"`; `manufacturer = "Salicru"`; `model = inverter.model` when present; `serial_number = inverter.sn` when present; `via_device = (DOMAIN, str(plant_id))`.
   - `unique_id = f"{plant_id}_{sn}_inverter_power"` when `inverter.sn` is a non-empty string, else `f"{plant_id}_{index}_inverter_power"`.
   - `device_class = POWER`, `state_class = MEASUREMENT`, unit kW, precision 3, staleness-sensitive availability.

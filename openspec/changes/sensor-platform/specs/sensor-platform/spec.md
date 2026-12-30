@@ -132,7 +132,7 @@ The platform SHALL register a plant device with identifiers `(DOMAIN, str(plant_
 
 ### Requirement: Inverter power sensors and sub-devices
 
-The platform SHALL create one `inverter_power` sensor per plant inverter matched to an `invertersProps[]` entry by equal `serialNumber`, falling back to the same index; inverters with no match SHALL produce no sub-device and no sensor. The sensor SHALL use unit kW, `device_class: power`, `state_class: measurement`, precision 3, `serialNumber` attribute, and `unique_id` `f"{plant_id}_{sn}_inverter_power"`.
+The platform SHALL create one `inverter_power` sensor per plant inverter matched to an `invertersProps[]` entry by equal `serialNumber`, falling back to the same index; inverters with no match at setup SHALL produce no sub-device and no sensor. The sensor SHALL use unit kW, `device_class: power`, `state_class: measurement`, precision 3, `unique_id` `f"{plant_id}_{sn}_inverter_power"`, and a `serialNumber` extra state attribute when matched.
 
 #### Scenario: Inverter matched by serial number
 
@@ -161,8 +161,13 @@ The platform SHALL create one `inverter_power` sensor per plant inverter matched
 
 #### Scenario: Inverter serialNumber attribute
 
-- **WHEN** an inverter power sensor is inspected
+- **WHEN** an inverter power sensor is inspected after a successful match
 - **THEN** its `serialNumber` extra state attribute equals the matched props entry `serialNumber` value
+
+#### Scenario: Inverter sensor after refresh without matching props
+
+- **WHEN** a coordinator refresh produces `inverters_props` with no matching entry for an existing inverter sensor
+- **THEN** the sensor remains available, reports `unknown`, and omits the `serialNumber` attribute
 
 ### Requirement: Entity names in English and Spanish
 
