@@ -90,7 +90,7 @@ git commit -m "test(harness): add Home Assistant test harness"
 - Produces in `const.py`: `CONF_EMAIL = "email"`, `CONF_PASSWORD = "password"`, `CONF_PLANT_ID = "plant_id"`, `CONF_POLL_INTERVAL = "poll_interval"`.
 - Produces in `config_flow.py`: `CONNECTION_TEST_TIMEOUT = 15`, `SalicruEquinoxConfigFlow(ConfigFlow, domain=DOMAIN)` with `async_step_user` and helper `_async_validate(email, password, plant_id) -> dict` that returns the plant payload after calling both API methods under `asyncio.timeout(CONNECTION_TEST_TIMEOUT)` and closing the client.
 
-- [ ] **Step 1: Write failing flow tests**
+- [x] **Step 1: Write failing flow tests**
 
 Create `tests/test_config_flow.py` with `pytestmark = pytest.mark.usefixtures("enable_custom_integrations")` and tests covering:
 - valid user input creates entry with data `{email, password, plant_id: 123}`, `unique_id == "123"`, title from `plant["name"]`;
@@ -105,12 +105,12 @@ Create `tests/test_config_flow.py` with `pytestmark = pytest.mark.usefixtures("e
 
 Use `hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})` and `async_configure`. Patch `SalicruEquinoxApiClient` in `custom_components.salicru_equinox.config_flow` with a fake whose async `get_plant`/`get_real_time` return payloads or raise the chosen errors, and assert `close()` was awaited.
 
-- [ ] **Step 2: Run tests to verify RED**
+- [x] **Step 2: Run tests to verify RED**
 
 Run: `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest tests/test_config_flow.py -q`
 Expected: FAIL — flow not implemented / integration has no config flow.
 
-- [ ] **Step 3: Implement constants and user flow**
+- [x] **Step 3: Implement constants and user flow**
 
 Add the four constants to `const.py`. In `config_flow.py`:
 - import `probatio`, `ConfigFlow`, `ConfigFlowResult`, error classes, `SalicruEquinoxApiClient`, and constants;
@@ -119,12 +119,12 @@ Add the four constants to `const.py`. In `config_flow.py`:
 - `_async_validate`: create `client = SalicruEquinoxApiClient(email, password)`, in `try` wrap `plant = await client.get_plant(plant_id)` then `await client.get_real_time(plant_id)` in `async with asyncio.timeout(CONNECTION_TEST_TIMEOUT)`, return `plant`, and in `finally` `await client.close()`;
 - no logging of passwords.
 
-- [ ] **Step 4: Run tests to verify GREEN**
+- [x] **Step 4: Run tests to verify GREEN**
 
 Run: `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q tests/test_config_flow.py tests/test_api.py`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add custom_components/salicru_equinox/const.py custom_components/salicru_equinox/config_flow.py tests/test_config_flow.py
