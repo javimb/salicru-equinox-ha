@@ -73,6 +73,29 @@ def fake_api(monkeypatch):
         "custom_components.salicru_equinox.config_flow.SalicruEquinoxApiClient",
         FakeClient,
     )
+
+    class SetupFakeClient:
+        # Creating an entry triggers integration setup; keep its client out of
+        # the flow call log asserted by these tests.
+        def __init__(self, email, password):
+            pass
+
+        async def get_real_time(self, plant_id):
+            return {"dailyGeneration": 6.4}
+
+        async def get_plant(self, plant_id):
+            return {"name": "Test Plant"}
+
+        async def reauthenticate(self):
+            pass
+
+        async def close(self):
+            pass
+
+    monkeypatch.setattr(
+        "custom_components.salicru_equinox.SalicruEquinoxApiClient",
+        SetupFakeClient,
+    )
     return FakeClient
 
 

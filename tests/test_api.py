@@ -205,6 +205,62 @@ async def test_relogin_when_token_near_expiry(aioresponses):
     assert login_count == 2
 
 
+async def test_reauthenticate_forces_new_login(aioresponses):
+    token1 = _make_jwt(int(time.time()) + 3600)
+    token2 = _make_jwt(int(time.time()) + 7200)
+    tokens = [token1, token2]
+    counts = {"csrf": 0, "login": 0}
+
+    def csrf_cb(url, **kwargs):
+        counts["csrf"] += 1
+        return CallbackResult(status=200, payload={"csrfToken": "csrf-abc"})
+
+    def login_cb(url, **kwargs):
+        token = tokens[counts["login"]]
+        counts["login"] += 1
+        return CallbackResult(status=200, headers={"Set-Cookie": f"raw-token={token}; Path=/"})
+
+    aioresponses.get(CSRF_URL, callback=csrf_cb, repeat=True)
+    aioresponses.post(LOGIN_URL, callback=login_cb, repeat=True)
+
+    client = SalicruEquinoxApiClient("user@example.com", "secret")
+    await client._login()
+    assert client._token() == token1
+    assert counts == {"csrf": 1, "login": 1}
+
+    await client.reauthenticate()
+    await client.close()
+
+    assert counts == {"csrf": 2, "login": 2}
+    assert client._token() == token2
+
+
+async def test_reauthenticate_without_token_raises_auth_error(aioresponses):
+    aioresponses.get(CSRF_URL, payload={"csrfToken": "csrf-abc"})
+    aioresponses.post(LOGIN_URL, status=200)
+    client = SalicruEquinoxApiClient("user@example.com", "secret")
+    with pytest.raises(SalicruAuthError):
+        await client.reauthenticate()
+    await client.close()
+
+
+async def test_reauthenticate_network_error_raises_connection_error(aioresponses):
+    aioresponses.get(CSRF_URL, exception=aiohttp.ClientConnectionError("boom"))
+    client = SalicruEquinoxApiClient("user@example.com", "secret")
+    with pytest.raises(SalicruConnectionError):
+        await client.reauthenticate()
+    await client.close()
+
+
+async def test_reauthenticate_5xx_raises_connection_error(aioresponses):
+    aioresponses.get(CSRF_URL, payload={"csrfToken": "csrf-abc"})
+    aioresponses.post(LOGIN_URL, status=500)
+    client = SalicruEquinoxApiClient("user@example.com", "secret")
+    with pytest.raises(SalicruConnectionError):
+        await client.reauthenticate()
+    await client.close()
+
+
 async def test_401_raises_auth_error(aioresponses):
     _login_responses(aioresponses, token="tok-123")
     aioresponses.get(REAL_TIME_URL, status=401)

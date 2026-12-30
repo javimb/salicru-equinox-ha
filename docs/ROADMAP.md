@@ -113,22 +113,24 @@ D1, D8, D10, D11.
 
 **Goal:** a `DataUpdateCoordinator` with an all-or-nothing refresh, the 2 h staleness rule, and auth escalation.
 
+**Status:** Implemented — archived `2026-12-30-data-coordinator`.
+
 **Working items:**
 
-- [ ] `coordinator.py`: `DataUpdateCoordinator[SalicruEquinoxData]`; each refresh does
+- [x] `coordinator.py`: `DataUpdateCoordinator[SalicruEquinoxData]`; each refresh does
       `realTime` + `plant` (two GETs, same session), **all-or-nothing** — any failure raises
       `UpdateFailed` and keeps the previous snapshot.
-- [ ] Data model + **defensive parsing** for every field: `timestamp`, `daily*`, `power*`,
+- [x] Data model + **defensive parsing** for every field: `timestamp`, `daily*`, `power*`,
       `inverterAlarms`, `errorMessages` (JSON-encoded string), `plant.devices`, `plant.status`
       → never an exception (missing/null → treat as stale/empty).
-- [ ] Staleness helper: the sample is stale when `timestamp` is missing/null or older than **2 h**.
-- [ ] Auth escalation: on an API **401 → re-login once**; `ConfigEntryAuthFailed` only when re-login
+- [x] Staleness helper: the sample is stale when `timestamp` is missing/null or older than **2 h**.
+- [x] Auth escalation: on an API **401 → re-login once**; `ConfigEntryAuthFailed` only when re-login
       cannot produce a `raw-token` (bad credentials). Network/5xx and plant-endpoint 401/403/404
       stay `UpdateFailed` (no reauth).
-- [ ] Options update listener: on `poll_interval` change, set `coordinator.update_interval` and request a refresh.
-- [ ] `async_unload_entry` in `__init__.py`: unload platforms, cancel the coordinator timer.
-- [ ] Polite client: one cycle per interval, never below 60 s.
-- [ ] Tests: all-or-nothing (one endpoint fails → no partial update), the 2 h staleness rule
+- [x] Options update listener: on `poll_interval` change, set `coordinator.update_interval` and request a refresh.
+- [x] `async_unload_entry` in `__init__.py`: unload platforms, cancel the coordinator timer.
+- [x] Polite client: one cycle per interval, never below 60 s.
+- [x] Tests: all-or-nothing (one endpoint fails → no partial update), the 2 h staleness rule
       (including "the timestamp keeps advancing overnight → the rule does not fire", §8), 401 → re-login
       once → `ConfigEntryAuthFailed`, network error → `UpdateFailed`, defensive parsing of null/missing fields.
 
