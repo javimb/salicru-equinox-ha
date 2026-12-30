@@ -143,31 +143,31 @@ git commit -m "feat(config_flow): add user flow with connection test"
 - Consumes: `_async_validate`, error mapping from Task 2.
 - Produces: `async_step_reauth(entry_data)` and `async_step_reauth_confirm(user_input)`.
 
-- [ ] **Step 1: Write failing reauth tests**
+- [x] **Step 1: Write failing reauth tests**
 
 Add tests that create an existing config entry with `{email: "user@example.com", password: "old", plant_id: 123}`, start reauth via `hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_REAUTH, "entry_id": entry.entry_id}, data=entry.data)`, and assert:
 - `reauth_confirm` form schema has default `email == "user@example.com"` and no default password;
 - valid email/password calls API with the entry's plant id, updates entry data, aborts `reauth_successful`, and schedules reload (await `hass.async_block_till_done()`);
 - API failure re-shows form with mapped error and leaves entry data unchanged.
 
-- [ ] **Step 2: Run tests to verify RED**
+- [x] **Step 2: Run tests to verify RED**
 
 Run: `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q tests/test_config_flow.py -k reauth`
 Expected: FAIL — reauth steps are not implemented.
 
-- [ ] **Step 3: Implement reauth steps**
+- [x] **Step 3: Implement reauth steps**
 
 In `SalicruEquinoxConfigFlow`:
 - `async_step_reauth(self, entry_data)` returns `await self.async_step_reauth_confirm()`;
 - `async_step_reauth_confirm(self, user_input=None)`: `entry = self._get_reauth_entry()`; on submit, validate with `_async_validate(user_input[CONF_EMAIL], user_input[CONF_PASSWORD], entry.data[CONF_PLANT_ID])`, map the same three errors to `errors["base"]`; on success update entry data with `{**entry.data, CONF_EMAIL: email, CONF_PASSWORD: password}` via `self.hass.config_entries.async_update_entry`, call `self.hass.config_entries.async_schedule_reload(entry.entry_id)`, return `self.async_abort(reason="reauth_successful")`;
 - show `reauth_confirm` form with `probatio.Schema({probatio.Required(CONF_EMAIL, default=entry.data.get(CONF_EMAIL, "")): str, probatio.Required(CONF_PASSWORD): str})` and errors. The password field has no default.
 
-- [ ] **Step 4: Run tests to verify GREEN**
+- [x] **Step 4: Run tests to verify GREEN**
 
 Run: `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q tests/test_config_flow.py tests/test_api.py`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add custom_components/salicru_equinox/config_flow.py tests/test_config_flow.py
