@@ -260,12 +260,25 @@ class SalicruInverterPowerSensor(SalicruEquinoxSensor):
         props: SalicruInverterPower,
     ) -> None:
         super().__init__(coordinator)
-        self._props = props
+        self._index = index
+        self._inverter = inverter
+        self._initial_props = props
         identity = inverter.sn if inverter.sn else str(index)
         self._attr_unique_id = f"{coordinator.plant_id}_{identity}_inverter_power"
         self._attr_device_info = _inverter_device_info(
             coordinator.plant_id, index, inverter
         )
+
+    @property
+    def _props(self) -> SalicruInverterPower:
+        data = self.coordinator.data
+        if data is not None:
+            matched = _match_inverter_props(
+                self._inverter, self._index, data.inverters_props
+            )
+            if matched is not None:
+                return matched
+        return self._initial_props
 
     @property
     def native_value(self) -> float | None:

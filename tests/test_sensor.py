@@ -681,3 +681,39 @@ async def test_stale_snapshot_makes_inverter_power_sensors_unavailable(
     assert state.state == "unavailable"
 
     await _unload_entry(hass, entry)
+
+
+async def test_inverter_power_sensor_reads_latest_snapshot_after_refresh(
+    hass, monkeypatch
+):
+    plant = _plant(
+        devices=[
+            {
+                "iotId": DEVICE_IOT_ID,
+                "firmware": DEVICE_FIRMWARE,
+                "inverters": [{"sn": None, "model": INVERTER_MODEL}],
+            }
+        ]
+    )
+    initial = _real_time(
+        invertersProps=[{"serialNumber": "PROPS-A", "outputPower": 1.5}]
+    )
+    refreshed = _real_time(
+        invertersProps=[{"serialNumber": "PROPS-B", "outputPower": 2.75}]
+    )
+    entry, _ = await _setup_entry(
+        hass, monkeypatch, real_time=[initial, refreshed], plant=[plant, plant]
+    )
+
+    state = _state_by_unique_id(hass, f"{PLANT_ID}_0_inverter_power")
+    assert state.state == "1.5"
+    assert state.attributes["serialNumber"] == "PROPS-A"
+
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+
+    state = _state_by_unique_id(hass, f"{PLANT_ID}_0_inverter_power")
+    assert state.state == "2.75"
+    assert state.attributes["serialNumber"] == "PROPS-B"
+
+    await _unload_entry(hass, entry)
