@@ -185,15 +185,17 @@ D1, D8, D10, D11.
 
 **Goal:** a `plant_connected` binary sensor that encodes connectivity.
 
+**Status:** Implemented — archived `2026-12-30-plant-connectivity`.
+
 **Working items:**
 
-- [ ] `binary_sensor.py`: `plant_connected`, `device_class: connectivity`.
-- [ ] State: `on` only when `timestamp` is fresh **and** `plant.devices` is non-empty **and** every
+- [x] `binary_sensor.py`: `plant_connected`, `device_class: connectivity`.
+- [x] State: `on` only when `timestamp` is fresh **and** `plant.devices` is non-empty **and** every
       device `status == "CONNECTED"`; otherwise `off`. Missing/null/empty `plant.devices` → `off`.
-- [ ] Availability: stays available even with a stale sample (reports `off` instead of `unavailable`).
-- [ ] Reuse the plant device info from Change 5.
-- [ ] `translations` entity name (en/es).
-- [ ] Tests: on/off logic, stale-but-available, empty-devices → off, §8 (devices stay CONNECTED /
+- [x] Availability: stays available even with a stale sample (reports `off` instead of `unavailable`).
+- [x] Reuse the plant device info from Change 5.
+- [x] `translations` entity name (en/es).
+- [x] Tests: on/off logic, stale-but-available, empty-devices → off, §8 (devices stay CONNECTED /
       `hasHeartbeat` true / `inverterAlarms` empty after sunset).
 
 **Acceptance:** the binary sensor follows the truth table; tests pass.
