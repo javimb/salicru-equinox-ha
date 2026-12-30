@@ -257,12 +257,10 @@ class SalicruInverterPowerSensor(SalicruEquinoxSensor):
         coordinator: SalicruEquinoxCoordinator,
         index: int,
         inverter: SalicruInverter,
-        props: SalicruInverterPower,
     ) -> None:
         super().__init__(coordinator)
         self._index = index
         self._inverter = inverter
-        self._initial_props = props
         identity = inverter.sn if inverter.sn else str(index)
         self._attr_unique_id = f"{coordinator.plant_id}_{identity}_inverter_power"
         self._attr_device_info = _inverter_device_info(
@@ -270,23 +268,21 @@ class SalicruInverterPowerSensor(SalicruEquinoxSensor):
         )
 
     @property
-    def _props(self) -> SalicruInverterPower:
+    def _props(self) -> SalicruInverterPower | None:
         data = self.coordinator.data
-        if data is not None:
-            matched = _match_inverter_props(
-                self._inverter, self._index, data.inverters_props
-            )
-            if matched is not None:
-                return matched
-        return self._initial_props
+        if data is None:
+            return None
+        return _match_inverter_props(self._inverter, self._index, data.inverters_props)
 
     @property
     def native_value(self) -> float | None:
-        return self._props.output_power
+        props = self._props
+        return None if props is None else props.output_power
 
     @property
     def extra_state_attributes(self) -> dict[str, str | None]:
-        return {"serialNumber": self._props.serial_number}
+        props = self._props
+        return {} if props is None else {"serialNumber": props.serial_number}
 
 
 def build_entities(
@@ -311,7 +307,7 @@ def build_entities(
         props = _match_inverter_props(inverter, index, data.inverters_props)
         if props is not None:
             entities.append(
-                SalicruInverterPowerSensor(coordinator, index, inverter, props)
+                SalicruInverterPowerSensor(coordinator, index, inverter)
             )
     return entities
 

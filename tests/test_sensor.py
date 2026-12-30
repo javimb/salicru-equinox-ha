@@ -37,6 +37,21 @@ MEASUREMENT_SENSORS = {
 
 DIAGNOSTIC_SENSORS = ("alarm_count", "alarms", "plant_status", "last_update")
 
+FIXED_PLANT_SENSOR_KEYS = (
+    "plant_power",
+    "daily_generation",
+    "daily_consumption",
+    "import_energy",
+    "export_energy",
+    "self_consumption",
+    "grid_power",
+    "plant_demand",
+    "alarm_count",
+    "alarms",
+    "plant_status",
+    "last_update",
+)
+
 
 def _timestamp_ms(offset: timedelta = timedelta(seconds=-60)) -> int:
     return int((datetime.now(UTC) + offset).timestamp() * 1000)
@@ -156,6 +171,51 @@ def _plant_device(hass: HomeAssistant, entry: MockConfigEntry):
     assert device_entry is not None
     assert (DOMAIN, str(PLANT_ID)) in device_entry.identifiers
     return device_entry
+
+
+async def test_fixed_plant_catalog_without_inverters(hass, monkeypatch):
+    plant = {"status": "NORMAL", "devices": [{"inverters": []}]}
+    entry, _ = await _setup_entry(
+        hass,
+        monkeypatch,
+        real_time=[_real_time(invertersProps=[])],
+        plant=[plant],
+    )
+    registry = er.async_get(hass)
+    sensor_entries = [
+        registry_entry
+        for registry_entry in er.async_entries_for_config_entry(
+            registry, entry.entry_id
+        )
+        if registry_entry.domain == "sensor"
+    ]
+
+    assert len(sensor_entries) == 12
+    assert {entry_.unique_id for entry_ in sensor_entries} == {
+        f"{PLANT_ID}_{key}" for key in FIXED_PLANT_SENSOR_KEYS
+    }
+
+    await _unload_entry(hass, entry)
+
+
+async def test_entity_names_resolve_from_translations(hass, monkeypatch):
+    entry, _ = await _setup_entry(hass, monkeypatch)
+    registry = er.async_get(hass)
+
+    expected_names = {
+        "plant_power": "Plant power",
+        "daily_generation": "Daily generation",
+        "alarms": "Alarms",
+        "last_update": "Last update",
+    }
+    for key, expected_name in expected_names.items():
+        state = _state(hass, key)
+        registry_entry = registry.async_get(state.entity_id)
+        assert registry_entry is not None, key
+        assert registry_entry.original_name == expected_name, key
+        assert state.attributes["friendly_name"] == f"Home Plant {expected_name}", key
+
+    await _unload_entry(hass, entry)
 
 
 async def test_measurement_and_energy_sensors_have_metadata_and_states(
@@ -338,6 +398,7 @@ async def test_alarm_sensors_with_non_empty_alarms(hass, monkeypatch):
     )
 
     assert _state(hass, "alarm_count").state == "1"
+    assert _state(hass, "alarms").state == json.dumps(alarms, ensure_ascii=False)
     assert json.loads(_state(hass, "alarms").state) == alarms
 
     await _unload_entry(hass, entry)
@@ -378,6 +439,7 @@ async def test_last_update_reports_snapshot_timestamp(hass, monkeypatch):
     assert datetime.fromisoformat(state.state) == expected
     assert state.attributes["device_class"] == "timestamp"
     assert "unit_of_measurement" not in state.attributes
+    assert "state_class" not in state.attributes
 
     await _unload_entry(hass, entry)
 
@@ -715,5 +777,45 @@ async def test_inverter_power_sensor_reads_latest_snapshot_after_refresh(
     state = _state_by_unique_id(hass, f"{PLANT_ID}_0_inverter_power")
     assert state.state == "2.75"
     assert state.attributes["serialNumber"] == "PROPS-B"
+
+    await _unload_entry(hass, entry)
+
+
+async def test_inverter_power_sensor_unknown_when_props_stop_matching(
+    hass, monkeypatch
+):
+    plant = _plant(
+        devices=[
+            {
+                "iotId": DEVICE_IOT_ID,
+                "firmware": DEVICE_FIRMWARE,
+                "inverters": [{"sn": INVERTER_SERIAL, "model": INVERTER_MODEL}],
+            }
+        ]
+    )
+    initial = _real_time(
+        invertersProps=[
+            {"serialNumber": INVERTER_SERIAL, "outputPower": 1.5},
+        ]
+    )
+    refreshed = _real_time(invertersProps=[])
+    entry, _ = await _setup_entry(
+        hass, monkeypatch, real_time=[initial, refreshed], plant=[plant, plant]
+    )
+
+    state = _state_by_unique_id(
+        hass, f"{PLANT_ID}_{INVERTER_SERIAL}_inverter_power"
+    )
+    assert state.state == "1.5"
+    assert state.attributes["serialNumber"] == INVERTER_SERIAL
+
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+
+    state = _state_by_unique_id(
+        hass, f"{PLANT_ID}_{INVERTER_SERIAL}_inverter_power"
+    )
+    assert state.state == "unknown"
+    assert "serialNumber" not in state.attributes
 
     await _unload_entry(hass, entry)

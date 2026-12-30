@@ -44,19 +44,45 @@
   },
   "entity": {
     "sensor": {
-      "plant_power": "Potencia de la planta",
-      "inverter_power": "Potencia del inversor",
-      "daily_generation": "Generación diaria",
-      "daily_consumption": "Consumo diario",
-      "import_energy": "Energía importada",
-      "export_energy": "Energía exportada",
-      "self_consumption": "Autoconsumo",
-      "grid_power": "Potencia de red",
-      "plant_demand": "Demanda de la planta",
-      "alarm_count": "Número de alarmas",
-      "alarms": "Alarmas",
-      "plant_status": "Estado de la planta",
-      "last_update": "Última actualización"
+      "plant_power": {
+        "name": "Potencia de la planta"
+      },
+      "inverter_power": {
+        "name": "Potencia del inversor"
+      },
+      "daily_generation": {
+        "name": "Generación diaria"
+      },
+      "daily_consumption": {
+        "name": "Consumo diario"
+      },
+      "import_energy": {
+        "name": "Energía importada"
+      },
+      "export_energy": {
+        "name": "Energía exportada"
+      },
+      "self_consumption": {
+        "name": "Autoconsumo"
+      },
+      "grid_power": {
+        "name": "Potencia de red"
+      },
+      "plant_demand": {
+        "name": "Demanda de la planta"
+      },
+      "alarm_count": {
+        "name": "Número de alarmas"
+      },
+      "alarms": {
+        "name": "Alarmas"
+      },
+      "plant_status": {
+        "name": "Estado de la planta"
+      },
+      "last_update": {
+        "name": "Última actualización"
+      }
     }
   }
 }

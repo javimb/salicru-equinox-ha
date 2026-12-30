@@ -166,9 +166,14 @@ The platform SHALL create one `inverter_power` sensor per plant inverter matched
 
 ### Requirement: Entity names in English and Spanish
 
-Entity translation keys for every sensor key SHALL exist in both `translations/en.json` and `translations/es.json` with matching key structure.
+Entity translation keys SHALL be defined as `entity.sensor.<key>.name` for every sensor key in both `translations/en.json` and `translations/es.json` with matching key structure, so Home Assistant resolves each entity name.
 
 #### Scenario: Both locale files define all sensor names
 
 - **WHEN** the sensor translation files are inspected
-- **THEN** each file contains `entity.sensor` names for all 13 sensor keys with the same structure
+- **THEN** each file contains `entity.sensor.<key>.name` entries for all 13 sensor keys with the same structure
+
+#### Scenario: Entity names resolve from translations
+
+- **WHEN** a config entry is loaded in English
+- **THEN** each sensor's entity name resolves to its translated name such as `Plant power`, `Daily generation`, `Alarms`, or `Last update`

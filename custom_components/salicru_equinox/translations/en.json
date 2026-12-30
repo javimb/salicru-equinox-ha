@@ -44,19 +44,45 @@
   },
   "entity": {
     "sensor": {
-      "plant_power": "Plant power",
-      "inverter_power": "Inverter power",
-      "daily_generation": "Daily generation",
-      "daily_consumption": "Daily consumption",
-      "import_energy": "Import energy",
-      "export_energy": "Export energy",
-      "self_consumption": "Self-consumption",
-      "grid_power": "Grid power",
-      "plant_demand": "Plant demand",
-      "alarm_count": "Alarm count",
-      "alarms": "Alarms",
-      "plant_status": "Plant status",
-      "last_update": "Last update"
+      "plant_power": {
+        "name": "Plant power"
+      },
+      "inverter_power": {
+        "name": "Inverter power"
+      },
+      "daily_generation": {
+        "name": "Daily generation"
+      },
+      "daily_consumption": {
+        "name": "Daily consumption"
+      },
+      "import_energy": {
+        "name": "Import energy"
+      },
+      "export_energy": {
+        "name": "Export energy"
+      },
+      "self_consumption": {
+        "name": "Self-consumption"
+      },
+      "grid_power": {
+        "name": "Grid power"
+      },
+      "plant_demand": {
+        "name": "Plant demand"
+      },
+      "alarm_count": {
+        "name": "Alarm count"
+      },
+      "alarms": {
+        "name": "Alarms"
+      },
+      "plant_status": {
+        "name": "Plant status"
+      },
+      "last_update": {
+        "name": "Last update"
+      }
     }
   }
 }
