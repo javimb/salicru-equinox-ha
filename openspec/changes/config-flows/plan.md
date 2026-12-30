@@ -225,15 +225,15 @@ git commit -m "feat(config_flow): add options flow for poll interval"
 **Interfaces:**
 - Produces translation keys consumed by the flows: `config.step.user`, `config.step.reauth_confirm`, `config.error.{invalid_auth,invalid_plant,cannot_connect}`, `config.abort.reauth_successful`, `options.step.init`, `options.error.invalid_poll_interval`.
 
-- [ ] **Step 1: Update both translation files**
+- [x] **Step 1: Update both translation files**
 
 Add field labels (`data`) for `email`, `password`, `plant_id`, `poll_interval`; titles; descriptions where useful; error strings for config and options; and abort reason `reauth_successful`. Write natural Spanish in `es.json` (keep the same key structure as `en.json`). Keep `entity` as `{}`.
 
-- [ ] **Step 2: Verify JSON and keys**
+- [x] **Step 2: Verify JSON and keys**
 
 No new test: translation strings only; run `python3 -m json.tool` on both files and `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q`, then confirm both files share the same key structure.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add custom_components/salicru_equinox/translations/en.json custom_components/salicru_equinox/translations/es.json
