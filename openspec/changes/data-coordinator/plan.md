@@ -149,7 +149,7 @@ git commit -m "feat(api): add forced reauthenticate method"
   - `resolve_poll_interval(options: Mapping[str, Any]) -> int`
   - `SalicruEquinoxCoordinator(DataUpdateCoordinator[SalicruEquinoxData])` with `__init__(hass, entry, client=None)`, attributes `client`, `plant_id`, `entry`, and `_async_update_data()`.
 
-- [ ] **Step 1: Write failing coordinator tests**
+- [x] **Step 1: Write failing coordinator tests**
 
 Add tests to `tests/test_coordinator.py` using a fake client class with async `get_real_time`, `get_plant`, `reauthenticate`, `close`, recording calls and configurable errors/results:
 - successful refresh calls `get_real_time(123)` and `get_plant(123)` on the same injected client and returns a snapshot; parameterizing through `coordinator._async_update_data()`.
@@ -164,12 +164,12 @@ Add tests to `tests/test_coordinator.py` using a fake client class with async `g
 
 Use `MockConfigEntry(domain=DOMAIN, data={CONF_EMAIL: "user@example.com", CONF_PASSWORD: "secret", CONF_PLANT_ID: 123}, options=...)` added with `entry.add_to_hass(hass)`, or construct coordinator with that entry. Never log credentials.
 
-- [ ] **Step 2: Run tests to verify RED**
+- [x] **Step 2: Run tests to verify RED**
 
 Run: `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q tests/test_coordinator.py -k "coordinator or poll_interval"`
 Expected: FAIL — coordinator class not implemented.
 
-- [ ] **Step 3: Implement coordinator**
+- [x] **Step 3: Implement coordinator**
 
 Implement `resolve_poll_interval` per design D6: read `CONF_POLL_INTERVAL` from options, default `POLL_INTERVAL`, reject `bool`, try `int(...)`, fallback `POLL_INTERVAL` on `(TypeError, ValueError)`, return `max(seconds, MIN_POLL_INTERVAL)`.
 
@@ -183,12 +183,12 @@ Implement `SalicruEquinoxCoordinator`:
   - return `SalicruEquinoxData.from_payloads(self.plant_id, real_time, plant)`.
 - messages/logs contain no secrets; logger `_LOGGER = logging.getLogger(__name__)`.
 
-- [ ] **Step 4: Run tests to verify GREEN**
+- [x] **Step 4: Run tests to verify GREEN**
 
 Run: `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q tests/test_coordinator.py tests/test_api.py`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add custom_components/salicru_equinox/coordinator.py tests/test_coordinator.py
@@ -213,7 +213,7 @@ git commit -m "feat(coordinator): add refresh with auth escalation"
   - options update listener function
 - Produces minimal `async_setup_entry(hass, entry, async_add_entities) -> bool` returning `True` in `sensor.py` and `binary_sensor.py` placeholders.
 
-- [ ] **Step 1: Write failing lifecycle tests**
+- [x] **Step 1: Write failing lifecycle tests**
 
 Create `tests/test_init.py` with `pytestmark = pytest.mark.usefixtures("enable_custom_integrations")` and a fake client patched onto `custom_components.salicru_equinox.SalicruEquinoxApiClient` (patch where it is imported/used; fake provides `get_real_time`, `get_plant`, `reauthenticate`, `close`, with a `closed` flag and call log). Create `MockConfigEntry(domain=DOMAIN, data={CONF_EMAIL: "user@example.com", CONF_PASSWORD: "secret", CONF_PLANT_ID: 123}, options={...})`, add to hass, and test:
 - setup loads entry (`entry.state is ConfigEntryState.LOADED`), `entry.runtime_data` is coordinator with snapshot data, platforms forwarded (can assert integration config entries loaded; no errors), client not closed.
@@ -221,12 +221,12 @@ Create `tests/test_init.py` with `pytestmark = pytest.mark.usefixtures("enable_c
 - unload: `await hass.config_entries.async_unload(entry.entry_id)` returns True, `entry.state is ConfigEntryState.NOT_LOADED`, `client.closed is True`, and coordinator timer cancelled (`coordinator._unsub_refresh is None` or `coordinator._shutdown_requested is True`).
 - options update listener: after setup, update entry options to `{CONF_POLL_INTERVAL: 120}` via `hass.config_entries.async_update_entry(entry, options={CONF_POLL_INTERVAL: 120})` and `await hass.async_block_till_done()`; assert `coordinator.update_interval == timedelta(seconds=120)` and fake client received an extra refresh (`get_real_time`/`get_plant` call count increased). Test clamp: update options to `{CONF_POLL_INTERVAL: 30}` (direct update bypassing flow) and assert interval becomes 60 s (client may refresh).
 
-- [ ] **Step 2: Run tests to verify RED**
+- [x] **Step 2: Run tests to verify RED**
 
 Run: `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q tests/test_init.py`
 Expected: FAIL — `__init__.py` has no `async_setup_entry`.
 
-- [ ] **Step 3: Implement lifecycle**
+- [x] **Step 3: Implement lifecycle**
 
 In `__init__.py`:
 - imports: `logging`, `timedelta`, `Platform`, `ConfigEntry`, `HomeAssistant`, `async_forward_entry_setups`? Use `hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)` per HA 2026.10 pattern; `hass.config_entries.async_unload_platforms(entry, PLATFORMS)`.
@@ -249,12 +249,12 @@ In `__init__.py`:
 - `sensor.py` and `binary_sensor.py`: keep placeholder docstring and add `async def async_setup_entry(hass, entry, async_add_entities) -> bool: return True` (brief comment why placeholder exists until Changes 5–6).
 - No secrets logged.
 
-- [ ] **Step 4: Run tests to verify GREEN**
+- [x] **Step 4: Run tests to verify GREEN**
 
 Run: `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q`
 Expected: full suite passes.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add custom_components/salicru_equinox/__init__.py custom_components/salicru_equinox/sensor.py custom_components/salicru_equinox/binary_sensor.py tests/test_init.py
