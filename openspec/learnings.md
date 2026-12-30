@@ -11,7 +11,7 @@
 - **Status**: pending
 - **Severity**: 🟡
 - **Destination**: AGENTS.md
-- **Origins**: [energy-panel-setup-docs](changes/archive/2026-12-30-energy-panel-setup-docs/retrospective.md) (commit `9dce767`, PR pending)
+- **Origins**: [energy-panel-setup-docs](changes/archive/2026-12-30-energy-panel-setup-docs/retrospective.md) (commit `9dce767`, PR [#16](https://github.com/javimb/salicru-equinox-ha/pull/16))
 - **Occurrences**: 1
 
 > **Why**: The first `energy-panel-setup-docs` delta replaced the existing `Sensor-to-slot mapping is explicit` scenario and used requirement text over 500 characters; `openspec validate --strict` rejected it until the scenario name was preserved and the requirement was split.
@@ -23,7 +23,7 @@
 - **Status**: pending
 - **Severity**: 📌
 - **Destination**: skill
-- **Origins**: [energy-panel-setup-docs](changes/archive/2026-12-30-energy-panel-setup-docs/retrospective.md) (commit `9dce767`, PR pending)
+- **Origins**: [energy-panel-setup-docs](changes/archive/2026-12-30-energy-panel-setup-docs/retrospective.md) (commit `9dce767`, PR [#16](https://github.com/javimb/salicru-equinox-ha/pull/16))
 - **Occurrences**: 1
 
 > **Why**: Task 2 was verify-only and correctly produced no commit; `review-package` failed the empty-range guard, requiring an adapted task review against the report and artifact state.
