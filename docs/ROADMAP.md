@@ -88,17 +88,19 @@ D1, D8, D10, D11.
 
 **Goal:** a single-step UI config flow with a connection test, plus reauth and options flows.
 
+**Status:** Implemented — archived `2026-12-30-config-flows`.
+
 **Working items:**
 
-- [ ] `config_flow.py`: single step `email`, `password`, `plant_id` (positive integer, spaces stripped).
-- [ ] Connection test before save, mapping errors: `invalid_auth` (login fails),
+- [x] `config_flow.py`: single step `email`, `password`, `plant_id` (positive integer, spaces stripped).
+- [x] Connection test before save, mapping errors: `invalid_auth` (login fails),
       `invalid_plant` (plant 401/404 for the account), `cannot_connect` (network/5xx).
-- [ ] `unique_id = str(plant_id)`.
-- [ ] Reauth flow: `email` (prefilled) + `password`.
-- [ ] Options flow: `poll_interval` (int seconds, min 60, default 300).
-- [ ] Config-entry title + plant device name: `plant.name` (fallback `Salicru Equinox {plant_id}`).
-- [ ] `translations/en.json` + `es.json`: config/options/reauth step labels and error strings.
-- [ ] Tests: each error path, `unique_id`, reauth prefilled email, options validation (min 60).
+- [x] `unique_id = str(plant_id)`.
+- [x] Reauth flow: `email` (prefilled) + `password`.
+- [x] Options flow: `poll_interval` (int seconds, min 60, default 300).
+- [x] Config-entry title + plant device name: `plant.name` (fallback `Salicru Equinox {plant_id}`).
+- [x] `translations/en.json` + `es.json`: config/options/reauth step labels and error strings.
+- [x] Tests: each error path, `unique_id`, reauth prefilled email, options validation (min 60).
 
 **Acceptance:** the flow validates and stores an entry; all error paths map correctly; tests pass.
 **Depends on:** Change 2 (the connection test uses the API client).

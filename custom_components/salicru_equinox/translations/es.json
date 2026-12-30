@@ -2,15 +2,44 @@
   "config": {
     "step": {
       "user": {
-        "title": "Connect to Salicru Equinox"
+        "title": "Conectar con Salicru Equinox",
+        "description": "Introduce las credenciales de tu cuenta de Salicru EQUINOX y el ID de la planta que quieres supervisar.",
+        "data": {
+          "email": "Correo electrónico",
+          "password": "Contraseña",
+          "plant_id": "ID de la planta"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Volver a autenticar Salicru Equinox",
+        "description": "Las credenciales guardadas ya no son válidas. Introduce las credenciales actualizadas de tu cuenta de Salicru EQUINOX.",
+        "data": {
+          "email": "Correo electrónico",
+          "password": "Contraseña"
+        }
       }
+    },
+    "error": {
+      "invalid_auth": "Correo electrónico o contraseña no válidos",
+      "invalid_plant": "No se encontró la planta o no es accesible con esta cuenta",
+      "cannot_connect": "No se pudo conectar con el servicio en la nube de Salicru EQUINOX"
+    },
+    "abort": {
+      "reauth_successful": "La reautenticación se completó correctamente"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Salicru Equinox options"
+        "title": "Opciones de Salicru Equinox",
+        "description": "Define cada cuánto consulta la integración nuevos datos en la nube de Salicru EQUINOX.",
+        "data": {
+          "poll_interval": "Intervalo de consulta (segundos)"
+        }
       }
+    },
+    "error": {
+      "invalid_poll_interval": "El intervalo de consulta debe ser de al menos 60 segundos"
     }
   },
   "entity": {}

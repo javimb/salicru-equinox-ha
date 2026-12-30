@@ -4,6 +4,11 @@ from datetime import timedelta
 
 DOMAIN = "salicru_equinox"
 
+CONF_EMAIL = "email"
+CONF_PASSWORD = "password"
+CONF_PLANT_ID = "plant_id"
+CONF_POLL_INTERVAL = "poll_interval"
+
 # EQUINOX cloud platform endpoints (PRD §4 / D2).
 BASE_URL = "https://equinox.salicru.com"
 API_URL = "https://api.equinox.salicru.com"
