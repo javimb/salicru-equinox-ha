@@ -209,21 +209,23 @@ D1, D8, D10, D11.
 
 **Goal:** complete documentation and a tagged `1.0.0` release.
 
+**Status:** Implemented — archived `2026-12-30-release-docs`; tag `1.0.0`.
+
 **Working items:**
 
-- [ ] `README.md` — install steps via Marketplace URL; configuration (Plant ID from
+- [x] `README.md` — install steps via Marketplace URL; configuration (Plant ID from
       `equinox.salicru.com/plant/<id>/measures`); note it is **monitoring, not real-time control**
       (5-min cadence); optional hardening (a dedicated EQUINOX account as `sharedUser`).
-- [ ] README **Energy panel setup** (step by step): sidebar → Energy / Settings → Dashboards →
+- [x] README **Energy panel setup** (step by step): sidebar → Energy / Settings → Dashboards →
       Energy; `daily_generation` → Solar production, `import_energy` → Grid consumption,
       `export_energy` → Grid return; explain why `daily_consumption` is **not** added
       (consumption = solar + import − export; adding it double counts). kW sensors have no slot.
-- [ ] Example automation: alert when `plant_power` is 0 at midday while the sun is up.
-- [ ] D8 disclaimer: unofficial, uses Salicru's private web API, can break at any time, no affiliation.
-- [ ] Short Spanish section in the README (D9).
-- [ ] `CHANGELOG.md` (optional) and a references section (§9).
-- [ ] Verify the `manifest.json` `version` matches the release tag; tag `1.0.0` (SemVer).
-- [ ] Final gates: hassfest + HACS validation + full pytest suite green.
+- [x] Example automation: alert when `plant_power` is 0 at midday while the sun is up.
+- [x] D8 disclaimer: unofficial, uses Salicru's private web API, can break at any time, no affiliation.
+- [x] Short Spanish section in the README (D9).
+- [x] `CHANGELOG.md` (optional) and a references section (§9).
+- [x] Verify the `manifest.json` `version` matches the release tag; tag `1.0.0` (SemVer).
+- [x] Final gates: hassfest + HACS validation + full pytest suite green.
 
 **Acceptance:** README complete per §7; release `1.0.0` tagged; all CI gates green.
 **Depends on:** Changes 1–6.
