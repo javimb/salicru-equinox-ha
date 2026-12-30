@@ -2,10 +2,27 @@ import json
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers.update_coordinator import UpdateFailed
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.salicru_equinox.api import (
+    SalicruAuthError,
+    SalicruConnectionError,
+    SalicruPlantError,
+)
+from custom_components.salicru_equinox.const import (
+    CONF_EMAIL,
+    CONF_PASSWORD,
+    CONF_PLANT_ID,
+    CONF_POLL_INTERVAL,
+    DOMAIN,
+)
 from custom_components.salicru_equinox.coordinator import (
+    SalicruEquinoxCoordinator,
     SalicruEquinoxData,
     SalicruInverterPower,
+    resolve_poll_interval,
 )
 
 pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
@@ -250,3 +267,206 @@ def test_is_stale_overnight_advancing_sequence_is_fresh():
     for when in times:
         data = _snapshot_at(when)
         assert data.is_stale(now=when) is False
+
+
+class FakeClient:
+    def __init__(self, real_time=None, plant=None, reauth=None):
+        self._real_time = list(real_time if real_time is not None else [REAL_TIME_PAYLOAD])
+        self._plant = list(plant if plant is not None else [PLANT_PAYLOAD])
+        self._reauth = list(reauth if reauth is not None else [None])
+        self.calls = []
+
+    @staticmethod
+    def _resolve(outcomes):
+        result = outcomes.pop(0)
+        if isinstance(result, BaseException):
+            raise result
+        return result
+
+    async def get_real_time(self, plant_id):
+        self.calls.append(("get_real_time", plant_id))
+        return self._resolve(self._real_time)
+
+    async def get_plant(self, plant_id):
+        self.calls.append(("get_plant", plant_id))
+        return self._resolve(self._plant)
+
+    async def reauthenticate(self):
+        self.calls.append(("reauthenticate",))
+        return self._resolve(self._reauth)
+
+    async def close(self):
+        self.calls.append(("close",))
+
+
+def _make_entry(hass, options=None):
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            CONF_EMAIL: "user@example.com",
+            CONF_PASSWORD: "secret",
+            CONF_PLANT_ID: 123,
+        },
+        options=options or {},
+    )
+    entry.add_to_hass(hass)
+    return entry
+
+
+def _make_coordinator(hass, client, options=None):
+    entry = _make_entry(hass, options)
+    return SalicruEquinoxCoordinator(hass, entry, client=client)
+
+
+async def test_coordinator_successful_refresh_calls_both_endpoints(hass):
+    client = FakeClient()
+    coordinator = _make_coordinator(hass, client)
+
+    data = await coordinator._async_update_data()
+
+    assert client.calls == [("get_real_time", 123), ("get_plant", 123)]
+    assert isinstance(data, SalicruEquinoxData)
+    assert data == SalicruEquinoxData.from_payloads(123, REAL_TIME_PAYLOAD, PLANT_PAYLOAD)
+    assert coordinator.client is client
+    assert coordinator.plant_id == 123
+
+
+async def test_coordinator_initial_refresh_failure_raises_update_failed(hass):
+    client = FakeClient(plant=[SalicruPlantError("403")])
+    coordinator = _make_coordinator(hass, client)
+
+    with pytest.raises(UpdateFailed):
+        await coordinator._async_update_data()
+
+
+async def test_coordinator_failure_after_success_keeps_previous_data(hass):
+    client = FakeClient(
+        real_time=[REAL_TIME_PAYLOAD, SalicruConnectionError("network")],
+        plant=[PLANT_PAYLOAD, PLANT_PAYLOAD],
+    )
+    coordinator = _make_coordinator(hass, client)
+
+    await coordinator.async_refresh()
+    assert coordinator.last_update_success is True
+    previous = coordinator.data
+    assert isinstance(previous, SalicruEquinoxData)
+
+    await coordinator.async_refresh()
+    assert coordinator.data is previous
+    assert coordinator.last_update_success is False
+
+
+async def test_coordinator_connection_error_does_not_reauthenticate(hass):
+    client = FakeClient(real_time=[SalicruConnectionError("network")])
+    coordinator = _make_coordinator(hass, client)
+
+    with pytest.raises(UpdateFailed):
+        await coordinator._async_update_data()
+
+    assert ("reauthenticate",) not in client.calls
+
+
+async def test_coordinator_auth_error_reauthenticates_and_retries(hass):
+    client = FakeClient(
+        real_time=[SalicruAuthError("401"), REAL_TIME_PAYLOAD],
+        plant=[PLANT_PAYLOAD, PLANT_PAYLOAD],
+    )
+    coordinator = _make_coordinator(hass, client)
+
+    data = await coordinator._async_update_data()
+
+    assert client.calls == [
+        ("get_real_time", 123),
+        ("reauthenticate",),
+        ("get_real_time", 123),
+        ("get_plant", 123),
+    ]
+    assert data == SalicruEquinoxData.from_payloads(123, REAL_TIME_PAYLOAD, PLANT_PAYLOAD)
+
+
+async def test_coordinator_auth_error_reauth_auth_failure_raises_auth_failed(hass):
+    client = FakeClient(
+        real_time=[SalicruAuthError("401"), REAL_TIME_PAYLOAD],
+        reauth=[SalicruAuthError("401")],
+    )
+    coordinator = _make_coordinator(hass, client)
+
+    with pytest.raises(ConfigEntryAuthFailed):
+        await coordinator._async_update_data()
+
+    assert client.calls.count(("reauthenticate",)) == 1
+    assert client.calls.count(("get_real_time", 123)) == 1
+
+
+async def test_coordinator_auth_error_reauth_connection_failure_raises_update_failed(hass):
+    client = FakeClient(
+        real_time=[SalicruAuthError("401"), REAL_TIME_PAYLOAD],
+        reauth=[SalicruConnectionError("network")],
+    )
+    coordinator = _make_coordinator(hass, client)
+
+    with pytest.raises(UpdateFailed):
+        await coordinator._async_update_data()
+
+    assert client.calls.count(("reauthenticate",)) == 1
+
+
+@pytest.mark.parametrize(
+    "real_time,plant",
+    [
+        ([SalicruAuthError("401"), SalicruAuthError("401")], [PLANT_PAYLOAD]),
+        ([SalicruAuthError("401"), REAL_TIME_PAYLOAD], [SalicruPlantError("404")]),
+        ([SalicruAuthError("401"), SalicruConnectionError("network")], [PLANT_PAYLOAD]),
+    ],
+    ids=["auth", "plant", "connection"],
+)
+async def test_coordinator_retry_failure_raises_update_failed_without_second_reauth(
+    hass, real_time, plant
+):
+    client = FakeClient(real_time=real_time, plant=plant)
+    coordinator = _make_coordinator(hass, client)
+
+    with pytest.raises(UpdateFailed):
+        await coordinator._async_update_data()
+
+    assert client.calls.count(("reauthenticate",)) == 1
+
+
+async def test_coordinator_plant_error_does_not_reauthenticate(hass):
+    client = FakeClient(plant=[SalicruPlantError("403")])
+    coordinator = _make_coordinator(hass, client)
+
+    with pytest.raises(UpdateFailed):
+        await coordinator._async_update_data()
+
+    assert ("reauthenticate",) not in client.calls
+
+
+@pytest.mark.parametrize(
+    "options,expected",
+    [
+        ({}, 300),
+        ({CONF_POLL_INTERVAL: 120}, 120),
+        ({CONF_POLL_INTERVAL: 30}, 60),
+        ({CONF_POLL_INTERVAL: 60}, 60),
+        ({CONF_POLL_INTERVAL: "abc"}, 300),
+        ({CONF_POLL_INTERVAL: None}, 300),
+        ({CONF_POLL_INTERVAL: True}, 300),
+    ],
+)
+def test_resolve_poll_interval(options, expected):
+    assert resolve_poll_interval(options) == expected
+
+
+@pytest.mark.parametrize(
+    "options,expected_seconds",
+    [
+        ({}, 300),
+        ({CONF_POLL_INTERVAL: 120}, 120),
+        ({CONF_POLL_INTERVAL: 30}, 60),
+    ],
+)
+async def test_coordinator_update_interval_from_options(hass, options, expected_seconds):
+    coordinator = _make_coordinator(hass, FakeClient(), options=options)
+
+    assert coordinator.update_interval == timedelta(seconds=expected_seconds)
