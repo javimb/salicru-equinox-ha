@@ -85,7 +85,7 @@ git commit -m "docs(readme): make README visual with HA badge and linked author"
 **Interfaces:**
 - Produces verified external link/badge targets and a clean validation state before archive.
 
-- [ ] **Step 1: Verify external targets and project checks**
+- [x] **Step 1: Verify external targets and project checks**
 
 No new test: documentation only. Verification:
 - Check the Marketplace redirect URL returns HTTP 200:
@@ -96,7 +96,7 @@ No new test: documentation only. Verification:
 - Run `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q` and confirm the unchanged suite passes.
 - Run `openspec validate --all --strict --json` and confirm all items are valid.
 
-- [ ] **Step 2: Commit (if any fix was needed)**
+- [x] **Step 2: Commit (if any fix was needed)**
 
 No file changes expected; if a verification step required a README fix, commit it:
 
