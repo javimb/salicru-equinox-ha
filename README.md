@@ -2,7 +2,7 @@
 
 # Salicru Equinox - Home Assistant integration
 
-<a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=javimb&repository=salicru-equinox-ha&category=integration"><img src="https://my.home-assistant.io/badges/marketplace_repository.svg" alt="Open Salicru Equinox in the Home Assistant Marketplace" height="40"></a>
+<a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=javimb&amp;repository=salicru-equinox-ha&amp;category=integration"><img src="https://my.home-assistant.io/badges/marketplace_repository.svg" alt="Open Salicru Equinox in the Home Assistant Marketplace" height="40"></a>
 
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5?logo=homeassistant&logoColor=white)
 ![IoT class](https://img.shields.io/badge/IoT%20class-cloud__polling-blue)
@@ -39,7 +39,7 @@ This is an **unofficial** project, **not affiliated with, endorsed by, or suppor
 
 ## 🚀 Installation
 
-<a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=javimb&repository=salicru-equinox-ha&category=integration"><img src="https://my.home-assistant.io/badges/marketplace_repository.svg" alt="Open Salicru Equinox in the Home Assistant Marketplace" height="40"></a>
+<a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=javimb&amp;repository=salicru-equinox-ha&amp;category=integration"><img src="https://my.home-assistant.io/badges/marketplace_repository.svg" alt="Open Salicru Equinox in the Home Assistant Marketplace" height="40"></a>
 
 **Requirements:**
 
