@@ -185,7 +185,7 @@ git commit -m "feat(config_flow): add reauth flow"
 **Interfaces:**
 - Produces: `SalicruEquinoxOptionsFlow(OptionsFlow)` with `async_step_init`, and `SalicruEquinoxConfigFlow.async_get_options_flow(config_entry)` staticmethod callback returning `SalicruEquinoxOptionsFlow()`.
 
-- [ ] **Step 1: Write failing options tests**
+- [x] **Step 1: Write failing options tests**
 
 Add tests that create an entry for plant 123 and start the options flow via `hass.config_entries.options.async_init(entry.entry_id)`:
 - form `init` has `poll_interval` default `300`;
@@ -193,21 +193,21 @@ Add tests that create an entry for plant 123 and start the options flow via `has
 - submitting `{"poll_interval": 59}` re-shows form with field error `invalid_poll_interval` and leaves options unchanged;
 - submitting `{"poll_interval": 60}` succeeds.
 
-- [ ] **Step 2: Run tests to verify RED**
+- [x] **Step 2: Run tests to verify RED**
 
 Run: `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q tests/test_config_flow.py -k options`
 Expected: FAIL — options flow not implemented.
 
-- [ ] **Step 3: Implement options flow**
+- [x] **Step 3: Implement options flow**
 
 Add `SalicruEquinoxOptionsFlow(OptionsFlow)`; use `self.config_entry.options.get(CONF_POLL_INTERVAL, POLL_INTERVAL)` as the current default. Schema: `probatio.Schema({probatio.Required(CONF_POLL_INTERVAL, default=current): probatio.Coerce(int)})` (using a selector is optional; the default must be 300 when unset). In the handler, validate the integer is `>= MIN_POLL_INTERVAL`; if not, set `errors[CONF_POLL_INTERVAL] = "invalid_poll_interval"` and re-show the form; otherwise return `self.async_create_entry(title="", data={CONF_POLL_INTERVAL: interval})`. Add `@staticmethod @callback def async_get_options_flow(config_entry) -> OptionsFlow: return SalicruEquinoxOptionsFlow()` to the config flow class. Import `callback` from `homeassistant.core`, `OptionsFlow` from `homeassistant.config_entries`, and `POLL_INTERVAL`, `MIN_POLL_INTERVAL`.
 
-- [ ] **Step 4: Run tests to verify GREEN**
+- [x] **Step 4: Run tests to verify GREEN**
 
 Run: `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q`
 Expected: all tests pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add custom_components/salicru_equinox/config_flow.py tests/test_config_flow.py
