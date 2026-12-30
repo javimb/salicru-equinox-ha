@@ -42,7 +42,7 @@
 **Interfaces:**
 - Produces the complete user-facing documentation required by PRD §7 and §9 and the Change 7 roadmap checklist.
 
-- [ ] **Step 1: Rewrite `README.md`**
+- [x] **Step 1: Rewrite `README.md`**
 
 Replace the placeholder with sections, in order:
 
@@ -58,13 +58,13 @@ Replace the placeholder with sections, in order:
 10. **References** — PRD §9 links: HA apps vs integrations, HACS integration requirements, Marketplace publishing guide, Salicru EQUINOX2 S/SX and EQUINOX2 T manuals, community add-on and Prometheus exporter (marked as reference only; no community code copied).
 11. **Español** — short Spanish section summarizing: monitorización de solo lectura (no control en tiempo real, cadencia ~5 min), instalación desde Marketplace con la URL del repositorio, configuración con correo, contraseña e ID de planta (número en la URL `equinox.salicru.com/plant/<id>/measures`), asignación del panel de energía (Generación diaria → Producción solar, Energía importada → Consumo de red, Energía exportada → Retorno a red; no añadir Consumo diario), and the disclaimer (no oficial, API privada, sin afiliación con Salicru).
 
-- [ ] **Step 2: Verify**
+- [x] **Step 2: Verify**
 
 No new test: documentation only. Verification:
 - Review `README.md` against PRD §7, §9, and the Change 7 roadmap checklist (all required sections present, no secrets or real plant data, no copied community content).
 - Run `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q` and confirm the unchanged suite still passes.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add README.md
