@@ -39,7 +39,7 @@
 **Interfaces:**
 - Produces the user-facing README required by `openspec/specs/release-docs/spec.md` plus the new delta requirements.
 
-- [ ] **Step 1: Rewrite `README.md`**
+- [x] **Step 1: Rewrite `README.md`**
 
 Replace the file with this structure, in order:
 
@@ -62,13 +62,13 @@ Replace the file with this structure, in order:
 
 Separate main sections with `---`.
 
-- [ ] **Step 2: Verify**
+- [x] **Step 2: Verify**
 
 No new test: documentation only. Verification:
 - Review `README.md` against `openspec/specs/release-docs/spec.md` and the delta spec: every existing README requirement plus title/author/badge/visual-low-redundancy requirement is satisfied.
 - Run `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q` and confirm the unchanged suite still passes (142 tests).
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add README.md
