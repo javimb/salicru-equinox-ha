@@ -26,7 +26,7 @@ from .coordinator import (
 )
 
 
-def _plant_device_info(entry: ConfigEntry, data: SalicruEquinoxData) -> DeviceInfo:
+def plant_device_info(entry: ConfigEntry, data: SalicruEquinoxData) -> DeviceInfo:
     info = DeviceInfo(
         identifiers={(DOMAIN, str(data.plant_id))},
         name=entry.title or f"Salicru Equinox {data.plant_id}",
@@ -56,7 +56,7 @@ class SalicruEquinoxSensor(CoordinatorEntity[SalicruEquinoxCoordinator], SensorE
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.plant_id}_{self._key}"
         self._attr_translation_key = self._key
-        self._attr_device_info = _plant_device_info(coordinator.entry, coordinator.data)
+        self._attr_device_info = plant_device_info(coordinator.entry, coordinator.data)
 
     @property
     def available(self) -> bool:
