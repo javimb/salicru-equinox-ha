@@ -135,6 +135,10 @@ class SalicruEquinoxApiClient:
             raise SalicruAuthError("No raw-token cookie after login")
         self._token_value = token
 
+    async def reauthenticate(self) -> None:
+        """Force a fresh login, replacing any current token."""
+        await self._login()
+
     def _token(self) -> str | None:
         return self._token_value
 
