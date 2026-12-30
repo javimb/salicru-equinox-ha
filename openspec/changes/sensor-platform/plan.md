@@ -150,7 +150,7 @@ git commit -m "feat(sensor): add diagnostic plant sensors"
 - Produces helpers `_flatten_inverters(data)` and `_match_inverter_props(inverter, index, props)`, class `SalicruInverterPowerSensor`, and `build_entities` appends matched inverter sensors.
 - Sub-device and unique ID rules per design D4.
 
-- [ ] **Step 1: Write failing inverter sensor tests**
+- [x] **Step 1: Write failing inverter sensor tests**
 
 Extend `tests/test_sensor.py`:
 - one plant device with two inverters (`SN1`, `SN2`) and two props entries (including one in reversed props order to prove serial matching wins over index): both sensors exist with unique IDs `123_SN1_inverter_power`, `123_SN2_inverter_power`, states equal to their matched `outputPower`, unit `kW`, `device_class: power`, `state_class: measurement`, precision 3.
@@ -162,12 +162,12 @@ Extend `tests/test_sensor.py`:
 - multiple devices flatten in order (e.g. device 0 inverter `SN1`, device 1 inverter `SN2` at index 1 matches props index 1).
 - stale timestamp makes inverter power sensors `unavailable`.
 
-- [ ] **Step 2: Run tests to verify RED**
+- [x] **Step 2: Run tests to verify RED**
 
 Run: `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q tests/test_sensor.py`
 Expected: FAIL — no inverter power sensors created.
 
-- [ ] **Step 3: Implement inverter matching and sensors**
+- [x] **Step 3: Implement inverter matching and sensors**
 
 Implement design D4 and the `build_entities` extension:
 - Flatten inverters across `data.devices` in order; match props by `serial_number == inverter.sn` when serial is non-empty, else fallback to `props[index]`; skip when no props match.
@@ -175,12 +175,12 @@ Implement design D4 and the `build_entities` extension:
 - `SalicruInverterPowerSensor` extends the sensor base (uses the sub-device `device_info` override), value `props.output_power`, extra attribute `serialNumber = props.serial_number`, meter metadata and staleness availability per D4.
 - `build_entities` returns the 12 fixed sensors plus one inverter sensor per matched inverter.
 
-- [ ] **Step 4: Run tests to verify GREEN**
+- [x] **Step 4: Run tests to verify GREEN**
 
 Run: `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q tests/test_sensor.py`
 Expected: PASS. Then run full suite and confirm all pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add custom_components/salicru_equinox/sensor.py tests/test_sensor.py
