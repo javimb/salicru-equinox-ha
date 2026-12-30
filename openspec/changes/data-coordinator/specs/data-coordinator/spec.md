@@ -28,25 +28,45 @@ The integration SHALL provide `SalicruEquinoxCoordinator(DataUpdateCoordinator[S
 - **WHEN** a refresh request raises `SalicruPlantError` (403 or 404)
 - **THEN** the coordinator raises `UpdateFailed` without calling `reauthenticate`
 
-### Requirement: Defensive snapshot data model
+### Requirement: Defensive snapshot scalar parsing
 
-`SalicruEquinoxData` SHALL parse every v1 source field defensively so missing, null, or malformed values never raise. Numeric fields (`dailyGeneration`, `dailyConsumption`, `selfConsumption`, `importEnergy`, `exportEnergy`, `powerDailyGeneration`, `powerDailyConsumption`, `powerSelfConsumption`, `gridPower`, `invertersProps[].outputPower`) MUST become finite floats or `None`. `inverterAlarms` MUST become a list or `[]`. `errorMessages` MUST be decoded from a JSON-encoded string to a list or become `[]`. `timestamp` MUST be parsed from epoch milliseconds to a timezone-aware UTC `datetime` or `None`. `plant.status` MUST be a string or `None`. `plant.devices` MUST become a list of device objects preserving list positions, and `realTime.invertersProps` a list of inverter-power objects preserving list positions.
+`SalicruEquinoxData` SHALL parse every scalar v1 source field defensively so missing, null, or malformed values never raise. Numeric fields MUST become finite floats or `None`. `timestamp` MUST be parsed from epoch milliseconds to a timezone-aware UTC `datetime` or `None`. `plant.status` MUST be a string or `None`. Non-dict payloads SHALL be treated as empty objects.
 
 #### Scenario: Complete payloads are parsed
 - **WHEN** the coordinator builds a snapshot from valid real-time and plant payloads
-- **THEN** all numeric fields, `timestamp` (UTC), alarms, error messages, plant status, devices with inverters (serial, model, iotId, firmware, status), and inverter power props (serialNumber, outputPower) are populated
+- **THEN** all numeric fields are populated as floats, `timestamp` is a timezone-aware UTC datetime, and `plant_status` is the plant status string
 
 #### Scenario: Missing or null fields are safe
 - **WHEN** real-time or plant payloads are missing keys or contain null values
-- **THEN** the snapshot has `None` for missing scalars and empty lists for missing collections, without raising
+- **THEN** the snapshot has `None` for missing scalars without raising
 
-#### Scenario: Malformed payloads are safe
-- **WHEN** payloads are not objects or fields have wrong types (for example a string timestamp, boolean number, non-list alarms, non-JSON `errorMessages`, or non-dict device entries)
-- **THEN** snapshot construction does not raise and normalizes invalid values to `None` or empty collections while preserving list positions
+#### Scenario: Malformed scalar values are safe
+- **WHEN** payloads are not objects or scalar fields have wrong types (for example a string timestamp, boolean number, or non-string status)
+- **THEN** snapshot construction does not raise and normalizes invalid scalars to `None`
+
+---
+
+### Requirement: Defensive snapshot collection parsing
+
+`SalicruEquinoxData` SHALL parse collection fields defensively without raising. `inverterAlarms` MUST become a list or `[]`. `errorMessages` MUST decode a JSON-encoded string to a list or become `[]`. `plant.devices` and `realTime.invertersProps` MUST become lists of typed objects that preserve input positions, including placeholder entries for malformed items.
+
+#### Scenario: Complete collections are parsed
+- **WHEN** payloads contain alarms, error messages, devices with inverters, and inverter power props
+- **THEN** the snapshot exposes the alarm list, decoded error-message list, device objects (iotId, status, firmware, inverter serial and model), and inverter power props (serialNumber, outputPower)
+
+#### Scenario: Missing or non-list collections are safe
+- **WHEN** `inverterAlarms`, `errorMessages`, `devices`, or `invertersProps` are missing or not lists
+- **THEN** the corresponding snapshot collection is empty without raising
 
 #### Scenario: Error messages JSON string is decoded defensively
 - **WHEN** `errorMessages` is a JSON-encoded list string
-- **THEN** the snapshot contains the decoded list; when it is invalid JSON or not a list, the snapshot contains `[]`
+- **THEN** the snapshot contains the decoded list; when it is invalid JSON, not a JSON list, or a non-string value, the snapshot contains `[]`
+
+#### Scenario: Malformed collection items preserve positions
+- **WHEN** `devices` or `invertersProps` contains non-dict items or nested inverters contain non-dict items
+- **THEN** snapshot construction does not raise and inserts placeholder typed objects at the same positions
+
+---
 
 ### Requirement: Two-hour staleness rule
 
@@ -88,9 +108,9 @@ On a `SalicruAuthError` from a refresh request, the coordinator SHALL call `clie
 - **WHEN** `reauthenticate()` succeeds but the retried refresh raises `SalicruAuthError`, `SalicruPlantError`, or `SalicruConnectionError`
 - **THEN** the coordinator raises `UpdateFailed` and does not call `reauthenticate()` again
 
-### Requirement: Config entry setup and unload lifecycle
+### Requirement: Config entry setup lifecycle
 
-`async_setup_entry` SHALL create the coordinator with the entry's credentials and plant ID, run the first refresh, store the coordinator in `entry.runtime_data`, register an options update listener, and forward setup to the `sensor` and `binary_sensor` platforms. If the first refresh fails, setup MUST close the API client and shut down the coordinator before propagating the error. `async_unload_entry` SHALL unload the platforms and, when unloading succeeds, cancel the coordinator refresh timer and close the API client.
+`async_setup_entry` SHALL create the coordinator with the entry's credentials and plant ID, run the first refresh, store the coordinator in `entry.runtime_data`, register an options update listener, and forward setup to the `sensor` and `binary_sensor` platforms. If the first refresh fails, setup MUST close the API client and shut down the coordinator before propagating the error.
 
 #### Scenario: Setup loads the entry and forwards platforms
 - **WHEN** a config entry is set up and the first refresh succeeds
@@ -100,9 +120,17 @@ On a `SalicruAuthError` from a refresh request, the coordinator SHALL call `clie
 - **WHEN** the first refresh fails with `ConfigEntryAuthFailed` or `UpdateFailed`
 - **THEN** setup closes the API client, shuts down the coordinator, and propagates the setup error
 
+---
+
+### Requirement: Config entry unload lifecycle
+
+`async_unload_entry` SHALL unload the forwarded platforms. When unloading succeeds, it MUST cancel the coordinator refresh timer and close the API client.
+
 #### Scenario: Unload cancels polling and closes the client
 - **WHEN** a loaded config entry is unloaded
 - **THEN** the platforms are unloaded, the coordinator refresh timer is cancelled, and the API client is closed
+
+---
 
 ### Requirement: Options-driven poll interval
 
