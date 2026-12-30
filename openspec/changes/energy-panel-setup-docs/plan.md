@@ -43,7 +43,7 @@
 **Interfaces:**
 - Produces the user-facing README content required by `openspec/changes/energy-panel-setup-docs/specs/release-docs/spec.md`.
 
-- [ ] **Step 1: Update entity-table notes**
+- [x] **Step 1: Update entity-table notes**
 
 In `README.md`'s plant entity table, replace the notes for these rows:
 
@@ -57,7 +57,7 @@ In `README.md`'s plant entity table, replace the notes for these rows:
 In the inverter sub-device table, update the `inverter_power` note to:
 `One sensor per inverter; not the solar production power slot (see Energy panel setup)`.
 
-- [ ] **Step 2: Replace the `## 📊 Energy panel setup` section**
+- [x] **Step 2: Replace the `## 📊 Energy panel setup` section**
 
 Replace the current "Energy panel setup" section (intro, 3-step list, Daily consumption callout, and the "Power sensors ... have no slot" paragraph) with this structure. Keep `---` separators around the section and keep the entity IDs note at the end.
 
@@ -102,11 +102,11 @@ At the end of the section (before the entity IDs note or right after it), link t
 - Energy: https://www.home-assistant.io/docs/energy/
 - Home consumption: https://www.home-assistant.io/docs/energy/home-consumption/
 
-- [ ] **Step 3: Update the Spanish summary Energy panel bullet**
+- [x] **Step 3: Update the Spanish summary Energy panel bullet**
 
 In `## 🇪🇸 Español`, update the **Panel de energía** bullet to include the power-sensor mapping while staying compact, e.g.: assign **Generación diaria** (`daily_generation`) to **Producción solar**, **Energía importada** (`import_energy`) to **Consumo de red**, and **Energía exportada** (`export_energy`) to **Retorno a red**; choose **Estándar** as **Tipo de medición de potencia** with **Potencia de red** (`grid_power`), assign **Potencia de la planta** (`plant_power`) to solar power, and **do not add** **Consumo diario** (`daily_consumption`) as a home meter because the panel already computes consumption. Keep the statement that the **Ahora** tab needs the power sensors.
 
-- [ ] **Step 4: Verify README checks**
+- [x] **Step 4: Verify README checks**
 
 No new test: documentation only. Verification commands:
 - `grep -n "no slot" README.md` → no output.
@@ -116,7 +116,7 @@ No new test: documentation only. Verification commands:
 - `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q` → `155 passed`.
 - `openspec validate --all --strict --json` → all items valid.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add README.md
