@@ -133,7 +133,7 @@ git commit -m "docs(readme): expand Energy panel setup with power sensors"
 **Interfaces:**
 - Produces verified external link targets and a clean validation state before verify/archive.
 
-- [ ] **Step 1: Verify external targets and acceptance strings**
+- [x] **Step 1: Verify external targets and acceptance strings**
 
 No new test: documentation only. Verification:
 - Both HA docs return HTTP 200:
@@ -145,7 +145,7 @@ No new test: documentation only. Verification:
 - `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q` → `155 passed`.
 - `openspec validate --all --strict --json` → all items valid.
 
-- [ ] **Step 2: Fix and commit if any check fails**
+- [x] **Step 2: Fix and commit if any check fails**
 
 If verification finds a wording or link gap, fix `README.md` and commit:
 
