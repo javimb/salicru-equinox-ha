@@ -89,14 +89,14 @@ e36654e  chore(plan): check off Task 4
 
 ## 6. Promote candidates → long-term learning
 
-- [ ] 🟡 **Pin `aiohttp<3.14` and add `pytest-aioresponses` whenever a test uses `aioresponses`** → **Promote to config** (`openspec/config.yaml` → `operations.apply.guidance`)
+- [ ] ⏸ deferred 🟡 **Pin `aiohttp<3.14` and add `pytest-aioresponses` whenever a test uses `aioresponses`** → **Promote to config** (`openspec/config.yaml` → `operations.apply.guidance`)
   > **Why**: aioresponses 0.7.9 (latest) ships no pytest fixture and is incompatible with aiohttp ≥3.14; an unpinned test env blocks every async test and forced a mid-run environment ruling (Task 2 BLOCKED).
   > **How to apply**: any apply subagent that touches Python test deps should receive this rule, and pre-flight should check for `aioresponses` usage.
 
-- [ ] 🟡 **Test authoring: mark `aioresponses` mocks `repeat=True` when a mocked endpoint is hit more than once** → **Promote to skill** (writing-plans or test-driven-development)
+- [x] ❌ declined 🟡 **Test authoring: mark `aioresponses` mocks `repeat=True` when a mocked endpoint is hit more than once** → **Promote to skill** (writing-plans or test-driven-development)
   > **Why**: aioresponses registers mocks single-use by default; the plan's verbatim test code for "session reuse" could not pass and needed a mid-plan correction.
   > **How to apply**: when authoring/planning tests that call the same mocked URL twice, note the single-use default and add `repeat=True` (or equivalent).
 
-- [ ] 📌 **`return await x` in an `async def` returning `x`'s result is required, not redundant** → **Promote to skill** (requesting-code-review rubric)
+- [x] ❌ declined 📌 **`return await x` in an `async def` returning `x`'s result is required, not redundant** → **Promote to skill** (requesting-code-review rubric)
   > **Why**: a review comment flagged `return await self._request(...)` as a "redundant await"; dropping the `await` returns an un-awaited coroutine (a bug), and the follow-on workaround deviated from the spec signature — costing a revert round.
   > **How to apply**: reviewers should not flag `return await` as redundant; only bare `return <coroutine>` (which leaks an un-awaited coroutine) is the defect.
