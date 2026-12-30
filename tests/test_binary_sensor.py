@@ -306,3 +306,15 @@ async def test_metadata_and_plant_device_binding(hass, monkeypatch):
     assert device_entry.serial_number == DEVICE_IOT_ID
 
     await _unload_entry(hass, entry)
+
+
+async def test_entity_name_resolves_from_translations(hass, monkeypatch):
+    entry, _ = await _setup_entry(hass, monkeypatch)
+
+    state = _state(hass)
+    entity_entry = er.async_get(hass).async_get(state.entity_id)
+    assert entity_entry is not None
+    assert entity_entry.original_name == "Plant connected"
+    assert "Plant connected" in state.attributes["friendly_name"]
+
+    await _unload_entry(hass, entry)

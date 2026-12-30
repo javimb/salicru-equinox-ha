@@ -43,6 +43,11 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "plant_connected": {
+        "name": "Planta conectada"
+      }
+    },
     "sensor": {
       "plant_power": {
         "name": "Potencia de la planta"
