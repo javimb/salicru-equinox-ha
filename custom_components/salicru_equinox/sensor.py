@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import json
+from datetime import datetime
+
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import UnitOfEnergy, UnitOfPower
+from homeassistant.const import EntityCategory, UnitOfEnergy, UnitOfPower
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -143,6 +146,59 @@ class PlantDemandSensor(_PlantPowerSensor):
     _value_field = "power_daily_consumption"
 
 
+class AlarmCountSensor(SalicruEquinoxSensor):
+    _key = "alarm_count"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    staleness_sensitive = False
+
+    @property
+    def native_value(self) -> int | None:
+        data = self.coordinator.data
+        if data is None:
+            return None
+        return len(data.inverter_alarms)
+
+
+class AlarmsSensor(SalicruEquinoxSensor):
+    _key = "alarms"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    staleness_sensitive = False
+
+    @property
+    def native_value(self) -> str | None:
+        data = self.coordinator.data
+        if data is None or not data.inverter_alarms:
+            return None
+        return json.dumps(data.inverter_alarms, ensure_ascii=False)
+
+
+class PlantStatusSensor(SalicruEquinoxSensor):
+    _key = "plant_status"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    staleness_sensitive = False
+
+    @property
+    def native_value(self) -> str | None:
+        data = self.coordinator.data
+        if data is None:
+            return None
+        return data.plant_status
+
+
+class LastUpdateSensor(SalicruEquinoxSensor):
+    _key = "last_update"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    staleness_sensitive = True
+
+    @property
+    def native_value(self) -> datetime | None:
+        data = self.coordinator.data
+        if data is None:
+            return None
+        return data.timestamp
+
+
 def build_entities(
     entry: ConfigEntry, data: SalicruEquinoxData
 ) -> list[SalicruEquinoxSensor]:
@@ -156,6 +212,10 @@ def build_entities(
         SelfConsumptionSensor(coordinator),
         GridPowerSensor(coordinator),
         PlantDemandSensor(coordinator),
+        AlarmCountSensor(coordinator),
+        AlarmsSensor(coordinator),
+        PlantStatusSensor(coordinator),
+        LastUpdateSensor(coordinator),
     ]
 
 

@@ -1,3 +1,4 @@
+import json
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -33,6 +34,8 @@ MEASUREMENT_SENSORS = {
     "grid_power": ("kW", "power", "measurement", 3, "-1.15"),
     "plant_demand": ("kW", "power", "measurement", 3, "0.95"),
 }
+
+DIAGNOSTIC_SENSORS = ("alarm_count", "alarms", "plant_status", "last_update")
 
 
 def _timestamp_ms(offset: timedelta = timedelta(seconds=-60)) -> int:
@@ -321,5 +324,130 @@ async def test_plant_device_serial_number_omitted_when_both_missing(
 
     device_entry = _plant_device(hass, entry)
     assert device_entry.serial_number is None
+
+    await _unload_entry(hass, entry)
+
+
+async def test_alarm_sensors_with_non_empty_alarms(hass, monkeypatch):
+    alarms = [{"code": "A1", "message": "Demo alarm"}]
+    entry, _ = await _setup_entry(
+        hass,
+        monkeypatch,
+        real_time=[_real_time(inverterAlarms=alarms)],
+        plant=[_plant()],
+    )
+
+    assert _state(hass, "alarm_count").state == "1"
+    assert json.loads(_state(hass, "alarms").state) == alarms
+
+    await _unload_entry(hass, entry)
+
+
+async def test_alarm_sensors_with_empty_alarms(hass, monkeypatch):
+    entry, _ = await _setup_entry(hass, monkeypatch)
+
+    assert _state(hass, "alarm_count").state == "0"
+    assert _state(hass, "alarms").state == "unknown"
+
+    await _unload_entry(hass, entry)
+
+
+@pytest.mark.parametrize("status", ["NORMAL", "WARNING", "OFFLINE"])
+async def test_plant_status_passes_through(hass, monkeypatch, status):
+    entry, _ = await _setup_entry(
+        hass, monkeypatch, real_time=[_real_time()], plant=[_plant(status=status)]
+    )
+
+    assert _state(hass, "plant_status").state == status
+
+    await _unload_entry(hass, entry)
+
+
+async def test_last_update_reports_snapshot_timestamp(hass, monkeypatch):
+    # HA renders timestamp states at whole-second precision.
+    timestamp_ms = _timestamp_ms(timedelta(minutes=-2)) // 1000 * 1000
+    expected = datetime.fromtimestamp(timestamp_ms / 1000, tz=UTC)
+    entry, _ = await _setup_entry(
+        hass,
+        monkeypatch,
+        real_time=[_real_time(timestamp=timestamp_ms)],
+        plant=[_plant()],
+    )
+
+    state = _state(hass, "last_update")
+    assert datetime.fromisoformat(state.state) == expected
+    assert state.attributes["device_class"] == "timestamp"
+    assert "unit_of_measurement" not in state.attributes
+
+    await _unload_entry(hass, entry)
+
+
+async def test_diagnostic_sensor_metadata_and_unique_ids(hass, monkeypatch):
+    entry, _ = await _setup_entry(hass, monkeypatch)
+    registry = er.async_get(hass)
+
+    for key in DIAGNOSTIC_SENSORS:
+        state = _state(hass, key)
+        assert "unit_of_measurement" not in state.attributes, key
+        registry_entry = registry.async_get(state.entity_id)
+        assert registry_entry is not None, key
+        assert registry_entry.unique_id == f"{PLANT_ID}_{key}", key
+        assert registry_entry.entity_category == "diagnostic", key
+
+    await _unload_entry(hass, entry)
+
+
+async def test_stale_snapshot_keeps_alarm_diagnostics_available(
+    hass, monkeypatch
+):
+    alarms = [{"code": "A1", "message": "Demo alarm"}]
+    real_time = _real_time(
+        timestamp=_timestamp_ms(timedelta(hours=-3)), inverterAlarms=alarms
+    )
+    entry, _ = await _setup_entry(
+        hass, monkeypatch, real_time=[real_time], plant=[_plant()]
+    )
+
+    assert _state(hass, "alarm_count").state == "1"
+    assert json.loads(_state(hass, "alarms").state) == alarms
+    assert _state(hass, "plant_status").state == "NORMAL"
+    assert _state(hass, "last_update").state == "unavailable"
+
+    await _unload_entry(hass, entry)
+
+
+async def test_missing_timestamp_keeps_diagnostic_sensors_available(
+    hass, monkeypatch
+):
+    entry, _ = await _setup_entry(
+        hass,
+        monkeypatch,
+        real_time=[_real_time(timestamp=None)],
+        plant=[_plant()],
+    )
+
+    assert _state(hass, "alarm_count").state == "0"
+    assert _state(hass, "alarms").state == "unknown"
+    assert _state(hass, "plant_status").state == "NORMAL"
+    assert _state(hass, "last_update").state == "unavailable"
+
+    await _unload_entry(hass, entry)
+
+
+async def test_failed_refresh_makes_diagnostic_sensors_unavailable(
+    hass, monkeypatch
+):
+    entry, _ = await _setup_entry(
+        hass,
+        monkeypatch,
+        real_time=[_real_time(), SalicruConnectionError("network")],
+        plant=[_plant()],
+    )
+
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+
+    for key in DIAGNOSTIC_SENSORS:
+        assert _state(hass, key).state == "unavailable", key
 
     await _unload_entry(hass, entry)
