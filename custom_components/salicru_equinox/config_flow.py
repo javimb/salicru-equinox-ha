@@ -6,7 +6,13 @@ from typing import Any
 
 import probatio
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlow,
+)
+from homeassistant.core import callback
 
 from .api import (
     SalicruAuthError,
@@ -14,7 +20,15 @@ from .api import (
     SalicruEquinoxApiClient,
     SalicruPlantError,
 )
-from .const import CONF_EMAIL, CONF_PASSWORD, CONF_PLANT_ID, DOMAIN
+from .const import (
+    CONF_EMAIL,
+    CONF_PASSWORD,
+    CONF_PLANT_ID,
+    CONF_POLL_INTERVAL,
+    DOMAIN,
+    MIN_POLL_INTERVAL,
+    POLL_INTERVAL,
+)
 
 # Bound the connection test so a stalled cloud endpoint cannot block setup.
 CONNECTION_TEST_TIMEOUT = 15
@@ -36,6 +50,12 @@ class SalicruEquinoxConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Salicru Equinox."""
 
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+        """Return the options flow for this integration."""
+        return SalicruEquinoxOptionsFlow()
 
     async def _async_validate(
         self, email: str, password: str, plant_id: int
@@ -138,6 +158,37 @@ class SalicruEquinoxConfigFlow(ConfigFlow, domain=DOMAIN):
                         CONF_EMAIL, default=entry.data.get(CONF_EMAIL, "")
                     ): str,
                     probatio.Required(CONF_PASSWORD): str,
+                }
+            ),
+            errors=errors,
+        )
+
+
+class SalicruEquinoxOptionsFlow(OptionsFlow):
+    """Handle options for an existing Salicru Equinox entry."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Handle the options form."""
+        current = self.config_entry.options.get(CONF_POLL_INTERVAL, POLL_INTERVAL)
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            interval = user_input[CONF_POLL_INTERVAL]
+            if interval < MIN_POLL_INTERVAL:
+                errors[CONF_POLL_INTERVAL] = "invalid_poll_interval"
+            else:
+                return self.async_create_entry(
+                    title="", data={CONF_POLL_INTERVAL: interval}
+                )
+
+        return self.async_show_form(
+            step_id="init",
+            data_schema=probatio.Schema(
+                {
+                    probatio.Required(
+                        CONF_POLL_INTERVAL, default=current
+                    ): probatio.Coerce(int),
                 }
             ),
             errors=errors,

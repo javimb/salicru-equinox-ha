@@ -20,6 +20,7 @@ from custom_components.salicru_equinox.const import (
     CONF_EMAIL,
     CONF_PASSWORD,
     CONF_PLANT_ID,
+    CONF_POLL_INTERVAL,
     DOMAIN,
 )
 
@@ -341,3 +342,75 @@ async def test_reauth_failure_maps_error_and_preserves_entry(
     assert entry.data == original_data
     schedule_reload.assert_not_called()
     assert fake_api.instances[-1].closed is True
+
+
+def _options_entry(hass):
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="123", data=USER_INPUT)
+    entry.add_to_hass(hass)
+    return entry
+
+
+async def test_options_form_defaults_poll_interval_to_300(hass):
+    entry = _options_entry(hass)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "init"
+    assert result["data_schema"]({}) == {CONF_POLL_INTERVAL: 300}
+
+
+async def test_options_form_prefills_saved_poll_interval(hass):
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id="123",
+        data=USER_INPUT,
+        options={CONF_POLL_INTERVAL: 120},
+    )
+    entry.add_to_hass(hass)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "init"
+    assert result["data_schema"]({}) == {CONF_POLL_INTERVAL: 120}
+
+
+async def test_options_submit_updates_entry_poll_interval(hass):
+    entry = _options_entry(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], user_input={CONF_POLL_INTERVAL: 120}
+    )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"] == {CONF_POLL_INTERVAL: 120}
+    assert entry.options == {CONF_POLL_INTERVAL: 120}
+
+
+async def test_options_rejects_poll_interval_below_minimum(hass):
+    entry = _options_entry(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], user_input={CONF_POLL_INTERVAL: 59}
+    )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "init"
+    assert result["errors"] == {CONF_POLL_INTERVAL: "invalid_poll_interval"}
+    assert entry.options == {}
+
+
+async def test_options_accepts_minimum_poll_interval(hass):
+    entry = _options_entry(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], user_input={CONF_POLL_INTERVAL: 60}
+    )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"] == {CONF_POLL_INTERVAL: 60}
+    assert entry.options == {CONF_POLL_INTERVAL: 60}
