@@ -95,7 +95,7 @@ git commit -m "test(harness): add Home Assistant test harness"
 Create `tests/test_config_flow.py` with `pytestmark = pytest.mark.usefixtures("enable_custom_integrations")` and tests covering:
 - valid user input creates entry with data `{email, password, plant_id: 123}`, `unique_id == "123"`, title from `plant["name"]`;
 - `" 123 "` plant ID is coerced to `123`;
-- schema rejects `"abc"`, `"0"`, `"-1"` (flow result is a form with errors, no entry);
+- schema rejects `"abc"`, `"0"`, `"-1"` (`probatio` failure surfaces as `homeassistant.data_entry_flow.InvalidData` from `async_configure`, and no entry is created);
 - `SalicruAuthError` → base error `invalid_auth`, no entry;
 - `SalicruPlantError` → base error `invalid_plant`, no entry;
 - `SalicruConnectionError` → base error `cannot_connect`, no entry;
