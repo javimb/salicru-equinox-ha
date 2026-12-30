@@ -18,7 +18,12 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
-from .coordinator import SalicruEquinoxCoordinator, SalicruEquinoxData
+from .coordinator import (
+    SalicruEquinoxCoordinator,
+    SalicruEquinoxData,
+    SalicruInverter,
+    SalicruInverterPower,
+)
 
 
 def _plant_device_info(entry: ConfigEntry, data: SalicruEquinoxData) -> DeviceInfo:
@@ -199,11 +204,83 @@ class LastUpdateSensor(SalicruEquinoxSensor):
         return data.timestamp
 
 
+def _flatten_inverters(
+    data: SalicruEquinoxData,
+) -> list[tuple[int, SalicruInverter]]:
+    inverters: list[tuple[int, SalicruInverter]] = []
+    for device in data.devices:
+        for inverter in device.inverters:
+            inverters.append((len(inverters), inverter))
+    return inverters
+
+
+def _match_inverter_props(
+    inverter: SalicruInverter,
+    index: int,
+    props: list[SalicruInverterPower],
+) -> SalicruInverterPower | None:
+    if inverter.sn:
+        for prop in props:
+            if prop.serial_number == inverter.sn:
+                return prop
+    if 0 <= index < len(props):
+        return props[index]
+    return None
+
+
+def _inverter_device_info(
+    plant_id: int, index: int, inverter: SalicruInverter
+) -> DeviceInfo:
+    identity = inverter.sn if inverter.sn else str(index)
+    info = DeviceInfo(
+        identifiers={(DOMAIN, f"{plant_id}_{identity}")},
+        name=f"Inverter {identity}",
+        manufacturer="Salicru",
+        via_device=(DOMAIN, str(plant_id)),
+    )
+    if inverter.model:
+        info["model"] = inverter.model
+    if inverter.sn:
+        info["serial_number"] = inverter.sn
+    return info
+
+
+class SalicruInverterPowerSensor(SalicruEquinoxSensor):
+    _key = "inverter_power"
+    _attr_native_unit_of_measurement = UnitOfPower.KILO_WATT
+    _attr_device_class = SensorDeviceClass.POWER
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_suggested_display_precision = 3
+
+    def __init__(
+        self,
+        coordinator: SalicruEquinoxCoordinator,
+        index: int,
+        inverter: SalicruInverter,
+        props: SalicruInverterPower,
+    ) -> None:
+        super().__init__(coordinator)
+        self._props = props
+        identity = inverter.sn if inverter.sn else str(index)
+        self._attr_unique_id = f"{coordinator.plant_id}_{identity}_inverter_power"
+        self._attr_device_info = _inverter_device_info(
+            coordinator.plant_id, index, inverter
+        )
+
+    @property
+    def native_value(self) -> float | None:
+        return self._props.output_power
+
+    @property
+    def extra_state_attributes(self) -> dict[str, str | None]:
+        return {"serialNumber": self._props.serial_number}
+
+
 def build_entities(
     entry: ConfigEntry, data: SalicruEquinoxData
 ) -> list[SalicruEquinoxSensor]:
     coordinator: SalicruEquinoxCoordinator = entry.runtime_data
-    return [
+    entities: list[SalicruEquinoxSensor] = [
         PlantPowerSensor(coordinator),
         DailyGenerationSensor(coordinator),
         DailyConsumptionSensor(coordinator),
@@ -217,6 +294,13 @@ def build_entities(
         PlantStatusSensor(coordinator),
         LastUpdateSensor(coordinator),
     ]
+    for index, inverter in _flatten_inverters(data):
+        props = _match_inverter_props(inverter, index, data.inverters_props)
+        if props is not None:
+            entities.append(
+                SalicruInverterPowerSensor(coordinator, index, inverter, props)
+            )
+    return entities
 
 
 async def async_setup_entry(

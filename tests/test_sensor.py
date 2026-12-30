@@ -451,3 +451,233 @@ async def test_failed_refresh_makes_diagnostic_sensors_unavailable(
         assert _state(hass, key).state == "unavailable", key
 
     await _unload_entry(hass, entry)
+
+
+def _state_by_unique_id(hass: HomeAssistant, unique_id: str):
+    entity_id = _entity_id(hass, unique_id)
+    assert entity_id is not None, unique_id
+    state = hass.states.get(entity_id)
+    assert state is not None, unique_id
+    return state
+
+
+def _inverter_device(hass: HomeAssistant, entry: MockConfigEntry, identifier: str):
+    return dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, identifier), entry.entry_id
+    )
+
+
+async def test_inverter_power_sensors_match_props_by_serial(hass, monkeypatch):
+    plant = _plant(
+        devices=[
+            {
+                "iotId": DEVICE_IOT_ID,
+                "firmware": DEVICE_FIRMWARE,
+                "inverters": [
+                    {"sn": "SN1", "model": "EQX2 6002-T"},
+                    {"sn": "SN2", "model": "EQX2 5000-T"},
+                ],
+            }
+        ]
+    )
+    real_time = _real_time(
+        invertersProps=[
+            {"serialNumber": "SN2", "outputPower": 2.25},
+            {"serialNumber": "SN1", "outputPower": 1.5},
+        ]
+    )
+    entry, _ = await _setup_entry(
+        hass, monkeypatch, real_time=[real_time], plant=[plant]
+    )
+    registry = er.async_get(hass)
+
+    expected = {
+        f"{PLANT_ID}_SN1_inverter_power": ("1.5", "SN1"),
+        f"{PLANT_ID}_SN2_inverter_power": ("2.25", "SN2"),
+    }
+    for unique_id, (value, serial_number) in expected.items():
+        state = _state_by_unique_id(hass, unique_id)
+        assert state.state == value, unique_id
+        assert state.attributes["unit_of_measurement"] == "kW", unique_id
+        assert state.attributes["device_class"] == "power", unique_id
+        assert state.attributes["state_class"] == "measurement", unique_id
+        assert state.attributes["serialNumber"] == serial_number, unique_id
+        registry_entry = registry.async_get(state.entity_id)
+        assert registry_entry is not None, unique_id
+        assert registry_entry.unique_id == unique_id
+        sensor_options = registry_entry.options.get("sensor", {})
+        assert sensor_options.get("suggested_display_precision") == 3, unique_id
+
+    await _unload_entry(hass, entry)
+
+
+async def test_inverter_subdevice_info(hass, monkeypatch):
+    plant = _plant(
+        devices=[
+            {
+                "iotId": DEVICE_IOT_ID,
+                "firmware": DEVICE_FIRMWARE,
+                "inverters": [{"sn": "SN1", "model": "EQX2 6002-T"}],
+            }
+        ]
+    )
+    real_time = _real_time(
+        invertersProps=[{"serialNumber": "SN1", "outputPower": 1.5}]
+    )
+    entry, _ = await _setup_entry(
+        hass, monkeypatch, real_time=[real_time], plant=[plant]
+    )
+
+    device_entry = _inverter_device(hass, entry, f"{PLANT_ID}_SN1")
+    assert device_entry is not None
+    assert device_entry.identifiers == {(DOMAIN, f"{PLANT_ID}_SN1")}
+    assert device_entry.name == "Inverter SN1"
+    assert device_entry.manufacturer == "Salicru"
+    assert device_entry.model == "EQX2 6002-T"
+    assert device_entry.serial_number == "SN1"
+    assert device_entry.via_device_id == _plant_device(hass, entry).id
+
+    await _unload_entry(hass, entry)
+
+
+async def test_inverter_power_uses_index_fallback_when_serial_unmatched(
+    hass, monkeypatch
+):
+    plant = _plant(
+        devices=[
+            {
+                "iotId": DEVICE_IOT_ID,
+                "firmware": DEVICE_FIRMWARE,
+                "inverters": [{"sn": "SNX", "model": INVERTER_MODEL}],
+            }
+        ]
+    )
+    real_time = _real_time(
+        invertersProps=[{"serialNumber": "OTHER", "outputPower": 4.2}]
+    )
+    entry, _ = await _setup_entry(
+        hass, monkeypatch, real_time=[real_time], plant=[plant]
+    )
+
+    state = _state_by_unique_id(hass, f"{PLANT_ID}_SNX_inverter_power")
+    assert state.state == "4.2"
+    assert state.attributes["serialNumber"] == "OTHER"
+
+    await _unload_entry(hass, entry)
+
+
+async def test_unmatched_inverter_produces_no_sensor_or_subdevice(
+    hass, monkeypatch
+):
+    plant = _plant(
+        devices=[
+            {
+                "iotId": DEVICE_IOT_ID,
+                "firmware": DEVICE_FIRMWARE,
+                "inverters": [
+                    {"sn": "SN1", "model": INVERTER_MODEL},
+                    {"sn": "SN9", "model": INVERTER_MODEL},
+                ],
+            }
+        ]
+    )
+    real_time = _real_time(
+        invertersProps=[{"serialNumber": "SN1", "outputPower": 1.5}]
+    )
+    entry, _ = await _setup_entry(
+        hass, monkeypatch, real_time=[real_time], plant=[plant]
+    )
+
+    assert _entity_id(hass, f"{PLANT_ID}_SN9_inverter_power") is None
+    assert _inverter_device(hass, entry, f"{PLANT_ID}_SN9") is None
+    assert _entity_id(hass, f"{PLANT_ID}_SN1_inverter_power") is not None
+
+    await _unload_entry(hass, entry)
+
+
+async def test_inverter_without_serial_uses_index_identity(hass, monkeypatch):
+    plant = _plant(
+        devices=[
+            {
+                "iotId": DEVICE_IOT_ID,
+                "firmware": DEVICE_FIRMWARE,
+                "inverters": [{"sn": None, "model": INVERTER_MODEL}],
+            }
+        ]
+    )
+    real_time = _real_time(
+        invertersProps=[{"serialNumber": "PROPS-SN", "outputPower": 3.1}]
+    )
+    entry, _ = await _setup_entry(
+        hass, monkeypatch, real_time=[real_time], plant=[plant]
+    )
+
+    state = _state_by_unique_id(hass, f"{PLANT_ID}_0_inverter_power")
+    assert state.state == "3.1"
+    device_entry = _inverter_device(hass, entry, f"{PLANT_ID}_0")
+    assert device_entry is not None
+    assert device_entry.name == "Inverter 0"
+    assert device_entry.serial_number is None
+    assert device_entry.model == INVERTER_MODEL
+    assert device_entry.via_device_id == _plant_device(hass, entry).id
+
+    await _unload_entry(hass, entry)
+
+
+async def test_inverter_matching_flattens_across_devices_in_order(
+    hass, monkeypatch
+):
+    plant = _plant(
+        devices=[
+            {
+                "iotId": "IOT0000000001",
+                "firmware": DEVICE_FIRMWARE,
+                "inverters": [{"sn": "SN1", "model": INVERTER_MODEL}],
+            },
+            {
+                "iotId": "IOT0000000002",
+                "firmware": DEVICE_FIRMWARE,
+                "inverters": [{"sn": "SN2", "model": INVERTER_MODEL}],
+            },
+        ]
+    )
+    real_time = _real_time(
+        invertersProps=[
+            {"serialNumber": "PROPS-A", "outputPower": 1.1},
+            {"serialNumber": "PROPS-B", "outputPower": 2.2},
+        ]
+    )
+    entry, _ = await _setup_entry(
+        hass, monkeypatch, real_time=[real_time], plant=[plant]
+    )
+
+    assert _state_by_unique_id(hass, f"{PLANT_ID}_SN1_inverter_power").state == "1.1"
+    assert _state_by_unique_id(hass, f"{PLANT_ID}_SN2_inverter_power").state == "2.2"
+
+    await _unload_entry(hass, entry)
+
+
+async def test_stale_snapshot_makes_inverter_power_sensors_unavailable(
+    hass, monkeypatch
+):
+    plant = _plant(
+        devices=[
+            {
+                "iotId": DEVICE_IOT_ID,
+                "firmware": DEVICE_FIRMWARE,
+                "inverters": [{"sn": "SN1", "model": INVERTER_MODEL}],
+            }
+        ]
+    )
+    real_time = _real_time(
+        timestamp=_timestamp_ms(timedelta(hours=-3)),
+        invertersProps=[{"serialNumber": "SN1", "outputPower": 1.5}],
+    )
+    entry, _ = await _setup_entry(
+        hass, monkeypatch, real_time=[real_time], plant=[plant]
+    )
+
+    state = _state_by_unique_id(hass, f"{PLANT_ID}_SN1_inverter_power")
+    assert state.state == "unavailable"
+
+    await _unload_entry(hass, entry)
