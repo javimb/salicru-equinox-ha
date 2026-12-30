@@ -81,19 +81,19 @@ git commit -m "docs(readme): document installation, energy dashboard, and usage"
 **Interfaces:**
 - Produces `CHANGELOG.md` with the `1.0.0` release entry.
 
-- [ ] **Step 1: Create `CHANGELOG.md`**
+- [x] **Step 1: Create `CHANGELOG.md`**
 
 Keep a Changelog style, with heading `## [1.0.0] - 2026-12-30` and sections:
 - **Added**: config, options, and reauth flows; cloud API client with session refresh; data coordinator with 2-hour staleness rule and night-safe snapshot; plant sensors (power, daily/history energy, diagnostics); per-inverter power sensors and devices; `plant_connected` binary sensor; English and Spanish entity names; README documentation.
 - **Notes / Constraints**: read-only, one plant per config entry, no battery entities, `manifest.json` `requirements` stays empty, not affiliated with Salicru.
 
-- [ ] **Step 2: Verify**
+- [x] **Step 2: Verify**
 
 No new test: documentation only. Verification:
 - Review `CHANGELOG.md` entry for accuracy against archived specs (`openspec/specs/*/spec.md`).
 - Run `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q` and confirm the unchanged suite still passes.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add CHANGELOG.md
