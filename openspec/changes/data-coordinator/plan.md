@@ -50,7 +50,7 @@
   - `SalicruEquinoxData.from_payloads(cls, plant_id: int, real_time: Any, plant: Any) -> SalicruEquinoxData`
   - `SalicruEquinoxData.is_stale(self, now: datetime | None = None) -> bool`
 
-- [ ] **Step 1: Write failing snapshot tests**
+- [x] **Step 1: Write failing snapshot tests**
 
 Create `tests/test_coordinator.py` with `pytestmark = pytest.mark.usefixtures("enable_custom_integrations")`. Use module constants for a complete `REAL_TIME_PAYLOAD` and `PLANT_PAYLOAD` (sanitized, no real addresses/emails/serials/plant IDs; e.g. plant id `123`, serial `SN0000000000`, model `EQX2 6002-T`) and tests covering:
 - complete payloads: all numeric fields parsed; timestamp epoch ms `1798375990724` becomes UTC `datetime`; `inverterAlarms` list; `errorMessages: "[]"` → `[]` and a JSON list string decodes; `plant_status == "NORMAL"`; `devices[0]` has `iot_id`, `status`, `firmware`, and `inverters[0]` has `sn` and `model`; `inverters_props[0]` has `serial_number` and `output_power`.
@@ -58,12 +58,12 @@ Create `tests/test_coordinator.py` with `pytestmark = pytest.mark.usefixtures("e
 - malformed input: non-dict payloads, boolean numbers (`True`), string timestamp garbage, non-list `inverterAlarms`, invalid JSON `errorMessages`, non-list JSON `errorMessages`, non-dict device and inverter entries, non-dict inverter prop entry all parse without raising, preserving list positions with placeholder objects.
 - `is_stale`: missing timestamp → `True`; age > 2 h → `True`; age exactly 2 h → `False`; age 5 min → `False`; overnight advancing timestamps (21:34, 23:30, 00:30, 09:30 local/UTC sequence, each snapshot evaluated at its own timestamp) → all `False`.
 
-- [ ] **Step 2: Run tests to verify RED**
+- [x] **Step 2: Run tests to verify RED**
 
 Run: `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q tests/test_coordinator.py`
 Expected: FAIL — `coordinator.py` has no data model.
 
-- [ ] **Step 3: Implement data model and parsing**
+- [x] **Step 3: Implement data model and parsing**
 
 In `coordinator.py`, define the dataclasses and helper functions described in design D1:
 - `_as_float`: reject `bool`; accept finite `int`/`float` or numeric strings; else `None`.
@@ -75,12 +75,12 @@ In `coordinator.py`, define the dataclasses and helper functions described in de
 - `is_stale(now=None)` returns `True` when `timestamp is None`, else `(now or datetime.now(UTC)) - self.timestamp > STALE_THRESHOLD`.
 - Import `STALE_THRESHOLD` from `const.py`; no logging of payloads.
 
-- [ ] **Step 4: Run tests to verify GREEN**
+- [x] **Step 4: Run tests to verify GREEN**
 
 Run: `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q tests/test_coordinator.py`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add custom_components/salicru_equinox/coordinator.py tests/test_coordinator.py
