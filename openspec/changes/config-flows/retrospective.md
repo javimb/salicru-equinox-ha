@@ -83,10 +83,10 @@ d219049 chore(plan): check off Task 5
 
 ## 6. Promote candidates → long-term learning
 
-- [ ] 🟡 **HA flow tests need `probatio`, `InvalidData` expectations, and the aioresponses/aiohttp shim** → **Promote to config** (`openspec/config.yaml` → `operations.apply.guidance`)
+- [x] ❌ declined — 🟡 **HA flow tests need `probatio`, `InvalidData` expectations, and the aioresponses/aiohttp shim** → **Promote to config** (`openspec/config.yaml` → `operations.apply.guidance`)
   > **Why**: Home Assistant 2026.10 replaced voluptuous flow schemas with probatio, and schema failures raise `InvalidData`; aioresponses 0.7.9 also fails under aiohttp 3.14 without the shim, which slowed validation in this cycle.
   > **How to apply**: when applying any HA custom-integration change that adds flow tests or upgrades the HA test harness, hand this rule to implementers/reviewers.
 
-- [ ] 🟡 **Copy design constraints into each task brief or review lens** → **Promote to skill** (`writing-plans` / `subagent-driven-development` checklists)
+- [x] ❌ declined — 🟡 **Copy design constraints into each task brief or review lens** → **Promote to skill** (`writing-plans` / `subagent-driven-development` checklists)
   > **Why**: The Task 2 brief omitted design D1's timeout, so the implementation passed the brief but missed the design and needed a fix round.
   > **How to apply**: when a design decision names a concrete behavior that a task touches, include it in the task brief or reviewer constraints and verify it before approving the task.
