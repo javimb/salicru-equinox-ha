@@ -48,7 +48,7 @@ The integration SHALL provide `SalicruEquinoxCoordinator(DataUpdateCoordinator[S
 
 ### Requirement: Defensive snapshot collection parsing
 
-`SalicruEquinoxData` SHALL parse collection fields defensively without raising. `inverterAlarms` MUST become a list or `[]`. `errorMessages` MUST decode a JSON-encoded string to a list or become `[]`. `plant.devices` and `realTime.invertersProps` MUST become lists of typed objects that preserve input positions, including placeholder entries for malformed items.
+`SalicruEquinoxData` SHALL parse collection fields defensively without raising. `inverterAlarms` MUST become a list or `[]`. `errorMessages` MUST become a list from a list value as-is (copied) or by decoding a JSON-encoded string to a list, and `[]` otherwise. `plant.devices` and `realTime.invertersProps` MUST become lists of typed objects that preserve input positions, including placeholder entries for malformed items.
 
 #### Scenario: Complete collections are parsed
 - **WHEN** payloads contain alarms, error messages, devices with inverters, and inverter power props
@@ -58,9 +58,9 @@ The integration SHALL provide `SalicruEquinoxCoordinator(DataUpdateCoordinator[S
 - **WHEN** `inverterAlarms`, `errorMessages`, `devices`, or `invertersProps` are missing or not lists
 - **THEN** the corresponding snapshot collection is empty without raising
 
-#### Scenario: Error messages JSON string is decoded defensively
-- **WHEN** `errorMessages` is a JSON-encoded list string
-- **THEN** the snapshot contains the decoded list; when it is invalid JSON, not a JSON list, or a non-string value, the snapshot contains `[]`
+#### Scenario: Error messages are parsed defensively
+- **WHEN** `errorMessages` is a list or a JSON-encoded string that decodes to a list
+- **THEN** the snapshot contains a list copy of the value; when it is a non-list/non-string value, invalid JSON, or JSON that does not decode to a list, the snapshot contains `[]`
 
 #### Scenario: Malformed collection items preserve positions
 - **WHEN** `devices` or `invertersProps` contains non-dict items or nested inverters contain non-dict items

@@ -189,13 +189,17 @@ class SalicruEquinoxData:
             error_messages=_parse_error_messages(real_time.get("errorMessages")),
             plant_status=_as_str(plant.get("status")),
             devices=_parse_devices(plant.get("devices")),
-            inverters_props=_parse_inverter_props(plant.get("invertersProps")),
+            inverters_props=_parse_inverter_props(real_time.get("invertersProps")),
         )
 
     def is_stale(self, now: datetime | None = None) -> bool:
         if self.timestamp is None:
             return True
-        return (now or datetime.now(UTC)) - self.timestamp > STALE_THRESHOLD
+        if now is None:
+            now = datetime.now(UTC)
+        elif now.tzinfo is None:
+            now = now.replace(tzinfo=UTC)
+        return now - self.timestamp > STALE_THRESHOLD
 
 
 def resolve_poll_interval(options: Mapping[str, Any]) -> int:
@@ -205,7 +209,7 @@ def resolve_poll_interval(options: Mapping[str, Any]) -> int:
     else:
         try:
             seconds = int(raw)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             seconds = POLL_INTERVAL
     return max(seconds, MIN_POLL_INTERVAL)
 
@@ -230,7 +234,7 @@ class SalicruEquinoxCoordinator(DataUpdateCoordinator[SalicruEquinoxData]):
             update_interval=timedelta(seconds=resolve_poll_interval(entry.options)),
         )
 
-    async def _fetch(self) -> tuple[Any, Any]:
+    async def _fetch(self) -> tuple[dict[str, Any], dict[str, Any]]:
         real_time = await self.client.get_real_time(self.plant_id)
         plant = await self.client.get_plant(self.plant_id)
         return real_time, plant

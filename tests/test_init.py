@@ -88,7 +88,7 @@ async def test_setup_loads_entry_with_coordinator_and_platforms(hass, monkeypatc
     assert client.calls.count(("get_plant", 123)) == 1
     assert client.closed is False
 
-    assert await salicru_equinox.async_unload_entry(hass, entry) is True
+    assert await hass.config_entries.async_unload(entry.entry_id) is True
     await hass.async_block_till_done()
 
 
@@ -105,7 +105,6 @@ async def test_setup_auth_failure_closes_client_and_does_not_load(hass, monkeypa
 
     assert client.closed is True
     assert entry.state is ConfigEntryState.SETUP_ERROR
-    assert entry.state is not ConfigEntryState.LOADED
 
 
 async def test_setup_connection_failure_closes_client_and_retries(hass, monkeypatch):
@@ -136,6 +135,64 @@ async def test_unload_closes_client_and_shuts_down_coordinator(hass, monkeypatch
     assert client.closed is True
     assert coordinator._shutdown_requested is True
     assert coordinator._unsub_refresh is None
+
+
+async def test_setup_forward_failure_closes_client_and_shuts_down_coordinator(
+    hass, monkeypatch
+):
+    client = FakeClient()
+    _patch_client(monkeypatch, client)
+    entry = _make_entry(hass)
+    original = hass.config_entries.async_forward_entry_setups
+
+    async def _fail_forward(entry, platforms):
+        raise RuntimeError("forward failed")
+
+    monkeypatch.setattr(
+        hass.config_entries, "async_forward_entry_setups", _fail_forward
+    )
+    try:
+        assert await hass.config_entries.async_setup(entry.entry_id) is False
+        await hass.async_block_till_done()
+    finally:
+        monkeypatch.setattr(
+            hass.config_entries, "async_forward_entry_setups", original
+        )
+
+    assert client.closed is True
+    assert entry.runtime_data._shutdown_requested is True
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+
+
+async def test_unload_platform_failure_keeps_coordinator_and_client(
+    hass, monkeypatch
+):
+    client = FakeClient()
+    _patch_client(monkeypatch, client)
+    entry = _make_entry(hass)
+
+    assert await hass.config_entries.async_setup(entry.entry_id) is True
+    await hass.async_block_till_done()
+    coordinator = entry.runtime_data
+    original = hass.config_entries.async_unload_platforms
+
+    async def _fail_unload(entry, platforms):
+        return False
+
+    monkeypatch.setattr(hass.config_entries, "async_unload_platforms", _fail_unload)
+    try:
+        assert await salicru_equinox.async_unload_entry(hass, entry) is False
+
+        assert entry.state is ConfigEntryState.LOADED
+        assert client.closed is False
+        assert coordinator._shutdown_requested is False
+    finally:
+        monkeypatch.setattr(
+            hass.config_entries, "async_unload_platforms", original
+        )
+
+    assert await hass.config_entries.async_unload(entry.entry_id) is True
+    await hass.async_block_till_done()
 
 
 async def test_options_update_applies_interval_and_refreshes(hass, monkeypatch):

@@ -28,7 +28,7 @@ from custom_components.salicru_equinox.coordinator import (
 pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
 
 TIMESTAMP_MS = 1798375990724
-TIMESTAMP_UTC = datetime.fromtimestamp(TIMESTAMP_MS / 1000, tz=UTC)
+TIMESTAMP_UTC = datetime(2026, 12, 27, 12, 53, 10, 724000, tzinfo=UTC)
 
 REAL_TIME_PAYLOAD = {
     "dailyGeneration": 6.4,
@@ -43,6 +43,7 @@ REAL_TIME_PAYLOAD = {
     "timestamp": TIMESTAMP_MS,
     "inverterAlarms": [{"code": 1}],
     "errorMessages": "[]",
+    "invertersProps": [{"serialNumber": "SN0000000000", "outputPower": 455.5}],
 }
 
 PLANT_PAYLOAD = {
@@ -55,7 +56,6 @@ PLANT_PAYLOAD = {
             "inverters": [{"sn": "SN0000000000", "model": "EQX2 6002-T"}],
         }
     ],
-    "invertersProps": [{"serialNumber": "SN0000000000", "outputPower": 455.5}],
 }
 
 ALL_FLOAT_FIELDS = (
@@ -187,6 +187,18 @@ def test_non_list_json_error_messages_yield_empty_list():
     assert data.error_messages == []
 
 
+def test_inverters_props_only_in_plant_payload_is_ignored():
+    real_time = {
+        key: value for key, value in REAL_TIME_PAYLOAD.items() if key != "invertersProps"
+    }
+    plant = {
+        **PLANT_PAYLOAD,
+        "invertersProps": [{"serialNumber": "SN0000000000", "outputPower": 455.5}],
+    }
+    data = SalicruEquinoxData.from_payloads(123, real_time, plant)
+    assert data.inverters_props == []
+
+
 def test_boolean_timestamp_is_rejected():
     payload = {**REAL_TIME_PAYLOAD, "timestamp": True}
     data = SalicruEquinoxData.from_payloads(123, payload, PLANT_PAYLOAD)
@@ -205,9 +217,12 @@ def test_non_dict_device_and_inverter_entries_preserve_positions():
                 "inverters": ["bad-inverter", {"sn": "SN0000000000", "model": "EQX2 6002-T"}],
             },
         ],
+    }
+    real_time = {
+        **REAL_TIME_PAYLOAD,
         "invertersProps": [42, {"serialNumber": "SN0000000000", "outputPower": 455.5}],
     }
-    data = SalicruEquinoxData.from_payloads(123, REAL_TIME_PAYLOAD, plant)
+    data = SalicruEquinoxData.from_payloads(123, real_time, plant)
 
     assert len(data.devices) == 2
     placeholder = data.devices[0]
@@ -255,6 +270,12 @@ def test_is_stale_five_minutes_is_fresh():
     base = datetime(2026, 12, 27, 12, 0, tzinfo=UTC)
     data = _snapshot_at(base)
     assert data.is_stale(now=base + timedelta(minutes=5)) is False
+
+
+def test_is_stale_treats_naive_now_as_utc():
+    base = datetime(2026, 12, 27, 12, 0, tzinfo=UTC)
+    data = _snapshot_at(base)
+    assert data.is_stale(now=datetime(2026, 12, 27, 12, 5)) is False
 
 
 def test_is_stale_overnight_advancing_sequence_is_fresh():
@@ -332,11 +353,16 @@ async def test_coordinator_successful_refresh_calls_both_endpoints(hass):
 
 
 async def test_coordinator_initial_refresh_failure_raises_update_failed(hass):
-    client = FakeClient(plant=[SalicruPlantError("403")])
+    client = FakeClient(plant=[SalicruPlantError("403"), SalicruPlantError("403")])
     coordinator = _make_coordinator(hass, client)
 
     with pytest.raises(UpdateFailed):
         await coordinator._async_update_data()
+
+    await coordinator.async_refresh()
+
+    assert coordinator.data is None
+    assert coordinator.last_update_success is False
 
 
 async def test_coordinator_failure_after_success_keeps_previous_data(hass):
@@ -452,6 +478,7 @@ async def test_coordinator_plant_error_does_not_reauthenticate(hass):
         ({CONF_POLL_INTERVAL: "abc"}, 300),
         ({CONF_POLL_INTERVAL: None}, 300),
         ({CONF_POLL_INTERVAL: True}, 300),
+        ({CONF_POLL_INTERVAL: float("inf")}, 300),
     ],
 )
 def test_resolve_poll_interval(options, expected):
