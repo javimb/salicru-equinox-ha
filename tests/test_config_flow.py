@@ -1,11 +1,14 @@
 """Tests for the Salicru Equinox user config flow."""
 
+import asyncio
+
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from homeassistant import config_entries
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
 
+from custom_components.salicru_equinox import config_flow
 from custom_components.salicru_equinox.api import (
     SalicruAuthError,
     SalicruConnectionError,
@@ -37,6 +40,7 @@ def fake_api(monkeypatch):
         real_time = {"dailyGeneration": 6.4}
         plant_error = None
         real_time_error = None
+        hang = False
 
         def __init__(self, email, password):
             self.email = email
@@ -47,6 +51,8 @@ def fake_api(monkeypatch):
 
         async def get_plant(self, plant_id):
             self.calls.append(("get_plant", plant_id))
+            if FakeClient.hang:
+                await asyncio.Event().wait()
             if FakeClient.plant_error is not None:
                 raise FakeClient.plant_error
             return FakeClient.plant
@@ -164,6 +170,26 @@ async def test_user_flow_maps_real_time_error_and_closes_client(hass, fake_api):
     client = fake_api.instances[-1]
     assert client.calls == [("get_plant", 123), ("get_real_time", 123)]
     assert client.closed is True
+
+
+async def test_connection_test_timeout_maps_to_cannot_connect(
+    hass, fake_api, monkeypatch
+):
+    monkeypatch.setattr(config_flow, "CONNECTION_TEST_TIMEOUT", 0.01)
+    fake_api.hang = True
+
+    result = await _start_flow(hass)
+    # Guard the test loop so a missing timeout fails instead of hanging.
+    async with asyncio.timeout(1):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], user_input=USER_INPUT
+        )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "user"
+    assert result["errors"] == {"base": "cannot_connect"}
+    assert hass.config_entries.async_entries(DOMAIN) == []
+    assert fake_api.instances[-1].closed is True
 
 
 async def test_duplicate_plant_aborts_already_configured(hass, fake_api):

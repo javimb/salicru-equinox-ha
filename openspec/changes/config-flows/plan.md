@@ -88,7 +88,7 @@ git commit -m "test(harness): add Home Assistant test harness"
 
 **Interfaces:**
 - Produces in `const.py`: `CONF_EMAIL = "email"`, `CONF_PASSWORD = "password"`, `CONF_PLANT_ID = "plant_id"`, `CONF_POLL_INTERVAL = "poll_interval"`.
-- Produces in `config_flow.py`: `SalicruEquinoxConfigFlow(ConfigFlow, domain=DOMAIN)` with `async_step_user` and helper `_async_validate(email, password, plant_id) -> dict` that returns the plant payload after calling both API methods and closing the client.
+- Produces in `config_flow.py`: `CONNECTION_TEST_TIMEOUT = 15`, `SalicruEquinoxConfigFlow(ConfigFlow, domain=DOMAIN)` with `async_step_user` and helper `_async_validate(email, password, plant_id) -> dict` that returns the plant payload after calling both API methods under `asyncio.timeout(CONNECTION_TEST_TIMEOUT)` and closing the client.
 
 - [ ] **Step 1: Write failing flow tests**
 
@@ -99,6 +99,7 @@ Create `tests/test_config_flow.py` with `pytestmark = pytest.mark.usefixtures("e
 - `SalicruAuthError` → base error `invalid_auth`, no entry;
 - `SalicruPlantError` → base error `invalid_plant`, no entry;
 - `SalicruConnectionError` → base error `cannot_connect`, no entry;
+- connection test exceeding `CONNECTION_TEST_TIMEOUT` → base error `cannot_connect`, no entry, client closed;
 - duplicate plant aborts `already_configured`;
 - missing/empty `plant["name"]` title falls back to `Salicru Equinox 123`.
 
@@ -113,8 +114,9 @@ Expected: FAIL — flow not implemented / integration has no config flow.
 
 Add the four constants to `const.py`. In `config_flow.py`:
 - import `probatio`, `ConfigFlow`, `ConfigFlowResult`, error classes, `SalicruEquinoxApiClient`, and constants;
-- `async_step_user(self, user_input=None)`: on `None`, show form; on input, strip/coerce via probatio schema `{Required(CONF_EMAIL): str, Required(CONF_PASSWORD): str, Required(CONF_PLANT_ID): All(Strip, Coerce(int), Positive())}`; call `_async_validate`; map `SalicruAuthError` → `invalid_auth`, `SalicruPlantError` → `invalid_plant`, `SalicruConnectionError` → `cannot_connect` on `errors["base"]`; on success set unique ID `str(plant_id)` with `raise_on_progress=False`, call `_abort_if_unique_id_configured()`, compute title `plant_name if isinstance(plant_name, str) and plant_name.strip() else f"Salicru Equinox {plant_id}"`, and return `async_create_entry(title=title, data={CONF_EMAIL: email, CONF_PASSWORD: password, CONF_PLANT_ID: plant_id})`;
-- `_async_validate`: create `client = SalicruEquinoxApiClient(email, password)`, in `try` call `plant = await client.get_plant(plant_id)` then `await client.get_real_time(plant_id)`, return `plant`, and in `finally` `await client.close()`;
+- define `CONNECTION_TEST_TIMEOUT = 15`;
+- `async_step_user(self, user_input=None)`: on `None`, show form; on input, strip/coerce via probatio schema `{Required(CONF_EMAIL): str, Required(CONF_PASSWORD): str, Required(CONF_PLANT_ID): All(Strip, Coerce(int), Positive())}`; call `_async_validate`; map `SalicruAuthError` → `invalid_auth`, `SalicruPlantError` → `invalid_plant`, `SalicruConnectionError` and `TimeoutError` → `cannot_connect` on `errors["base"]`; on success set unique ID `str(plant_id)` with `raise_on_progress=False`, call `_abort_if_unique_id_configured()`, compute title `plant_name if isinstance(plant_name, str) and plant_name.strip() else f"Salicru Equinox {plant_id}"`, and return `async_create_entry(title=title, data={CONF_EMAIL: email, CONF_PASSWORD: password, CONF_PLANT_ID: plant_id})`;
+- `_async_validate`: create `client = SalicruEquinoxApiClient(email, password)`, in `try` wrap `plant = await client.get_plant(plant_id)` then `await client.get_real_time(plant_id)` in `async with asyncio.timeout(CONNECTION_TEST_TIMEOUT)`, return `plant`, and in `finally` `await client.close()`;
 - no logging of passwords.
 
 - [ ] **Step 4: Run tests to verify GREEN**

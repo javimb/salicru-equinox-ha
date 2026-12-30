@@ -26,7 +26,7 @@ The integration SHALL provide a single-step user config flow with `email`, `pass
 
 ### Requirement: Config flow error mapping
 
-The user config flow SHALL map API failures to form errors without saving an entry: `SalicruAuthError` to `invalid_auth`, `SalicruPlantError` to `invalid_plant`, and `SalicruConnectionError` to `cannot_connect`.
+The user config flow SHALL bound the connection test with a timeout, close the API client on every outcome, and map API failures to form errors without saving an entry: `SalicruAuthError` to `invalid_auth`, `SalicruPlantError` to `invalid_plant`, and `SalicruConnectionError` or a connection-test timeout (`TimeoutError`) to `cannot_connect`.
 
 #### Scenario: Login failure
 - **WHEN** the connection test raises `SalicruAuthError`
@@ -39,6 +39,10 @@ The user config flow SHALL map API failures to form errors without saving an ent
 #### Scenario: Network or server failure
 - **WHEN** the connection test raises `SalicruConnectionError`
 - **THEN** the flow re-shows the user form with base error `cannot_connect` and creates no entry
+
+#### Scenario: Connection test timeout
+- **WHEN** the connection test exceeds the configured timeout
+- **THEN** the flow re-shows the user form with base error `cannot_connect`, creates no entry, and closes the API client
 
 ### Requirement: Config entry identity and title
 

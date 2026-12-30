@@ -1,5 +1,6 @@
 """Config flow for the Salicru Equinox integration."""
 
+import asyncio
 from typing import Any
 
 import probatio
@@ -13,6 +14,9 @@ from .api import (
     SalicruPlantError,
 )
 from .const import CONF_EMAIL, CONF_PASSWORD, CONF_PLANT_ID, DOMAIN
+
+# Bound the connection test so a stalled cloud endpoint cannot block setup.
+CONNECTION_TEST_TIMEOUT = 15
 
 STEP_USER_DATA_SCHEMA = probatio.Schema(
     {
@@ -38,8 +42,9 @@ class SalicruEquinoxConfigFlow(ConfigFlow, domain=DOMAIN):
         """Validate credentials and plant access, always closing the client."""
         client = SalicruEquinoxApiClient(email, password)
         try:
-            plant = await client.get_plant(plant_id)
-            await client.get_real_time(plant_id)
+            async with asyncio.timeout(CONNECTION_TEST_TIMEOUT):
+                plant = await client.get_plant(plant_id)
+                await client.get_real_time(plant_id)
             return plant
         finally:
             await client.close()
@@ -59,7 +64,7 @@ class SalicruEquinoxConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors["base"] = "invalid_auth"
             except SalicruPlantError:
                 errors["base"] = "invalid_plant"
-            except SalicruConnectionError:
+            except (SalicruConnectionError, TimeoutError):
                 errors["base"] = "cannot_connect"
             else:
                 await self.async_set_unique_id(
