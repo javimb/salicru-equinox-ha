@@ -47,7 +47,7 @@
   - `PlantConnectedBinarySensor(CoordinatorEntity[SalicruEquinoxCoordinator], BinarySensorEntity)`
   - `async_setup_entry(hass, entry, async_add_entities) -> None`
 
-- [ ] **Step 1: Write failing binary sensor tests**
+- [x] **Step 1: Write failing binary sensor tests**
 
 Create `tests/test_binary_sensor.py` with `pytestmark = pytest.mark.usefixtures("enable_custom_integrations")` and:
 - A `FakeClient` (single-use outcome queues for `get_real_time`, `get_plant`, `reauthenticate`, plus `close`) and setup helper that patches `salicru_equinox.SalicruEquinoxApiClient`, creates a `MockConfigEntry` with `title="Home Plant"`, `data={CONF_EMAIL: "user@example.com", CONF_PASSWORD: "secret", CONF_PLANT_ID: 123}`, adds it, calls `await hass.config_entries.async_setup(entry.entry_id)` + `await hass.async_block_till_done()`, and returns entry/client; tests unload entries.
@@ -63,12 +63,12 @@ Create `tests/test_binary_sensor.py` with `pytestmark = pytest.mark.usefixtures(
   - metadata: state attributes have `device_class == "connectivity"`; unique ID `123_plant_connected`; entity registry entry's `device_id` matches the plant device `(DOMAIN, "123")` in device registry with name `Home Plant`, manufacturer `Salicru`, model/firmware/serial from the plant payload.
   - Do not assert translation names in this task (translations arrive in Task 2); assert the entity exists by unique ID.
 
-- [ ] **Step 2: Run tests to verify RED**
+- [x] **Step 2: Run tests to verify RED**
 
 Run: `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q tests/test_binary_sensor.py`
 Expected: FAIL — placeholder binary sensor adds no entity.
 
-- [ ] **Step 3: Implement shared helper, binary sensor, and setup**
+- [x] **Step 3: Implement shared helper, binary sensor, and setup**
 
 In `sensor.py`, rename `_plant_device_info` to `plant_device_info` and update its call site in `SalicruEquinoxSensor`; behavior unchanged.
 
@@ -79,12 +79,12 @@ In `binary_sensor.py`, implement design D1–D3:
 - `async_setup_entry` adds the entity only when `coordinator.data is not None` and returns `None`.
 - No logging of payloads or secrets.
 
-- [ ] **Step 4: Run tests to verify GREEN**
+- [x] **Step 4: Run tests to verify GREEN**
 
 Run: `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q tests/test_binary_sensor.py`
 Expected: PASS. Then run full suite `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q` and confirm all pass (sensor tests must stay green after helper rename).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add custom_components/salicru_equinox/sensor.py custom_components/salicru_equinox/binary_sensor.py tests/test_binary_sensor.py
