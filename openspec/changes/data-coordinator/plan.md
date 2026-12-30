@@ -98,7 +98,7 @@ git commit -m "feat(coordinator): add snapshot model with defensive parsing"
 **Interfaces:**
 - Produces: `SalicruEquinoxApiClient.reauthenticate() -> None` calling `_login()` unconditionally.
 
-- [ ] **Step 1: Write failing reauthenticate tests**
+- [x] **Step 1: Write failing reauthenticate tests**
 
 Add tests to `tests/test_api.py`:
 - with a valid unexpired token, `await client.reauthenticate()` performs a new login (CSRF + credentials callback count increases by one) and stores the new token;
@@ -107,12 +107,12 @@ Add tests to `tests/test_api.py`:
 
 Use `aioresponses` with repeat/callback mocks as existing tests do; close the client after each test.
 
-- [ ] **Step 2: Run tests to verify RED**
+- [x] **Step 2: Run tests to verify RED**
 
 Run: `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q tests/test_api.py -k reauthenticate`
 Expected: FAIL — `SalicruEquinoxApiClient` has no `reauthenticate` attribute.
 
-- [ ] **Step 3: Implement `reauthenticate`**
+- [x] **Step 3: Implement `reauthenticate`**
 
 Add to `SalicruEquinoxApiClient`:
 
@@ -124,12 +124,12 @@ async def reauthenticate(self) -> None:
 
 No logging; reuse existing `_login` error behavior.
 
-- [ ] **Step 4: Run tests to verify GREEN**
+- [x] **Step 4: Run tests to verify GREEN**
 
 Run: `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q tests/test_api.py`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add custom_components/salicru_equinox/api.py tests/test_api.py
