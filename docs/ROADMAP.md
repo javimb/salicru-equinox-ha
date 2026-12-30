@@ -145,31 +145,33 @@ D1, D8, D10, D11.
 
 **Goal:** all plant-level sensors with correct `device_class`/`state_class`/units/precision/availability.
 
+**Status:** Implemented — archived `2026-12-30-sensor-platform`.
+
 **Working items:**
 
-- [ ] `sensor.py` — 12 fixed sensors + N `inverter_power` sensors, per §6:
+- [x] `sensor.py` — 12 fixed sensors + N `inverter_power` sensors, per §6:
       `plant_power`, `inverter_power`, `daily_generation`, `daily_consumption`, `import_energy`,
       `export_energy`, `self_consumption`, `grid_power`, `plant_demand`, `alarm_count`, `alarms`,
       `plant_status`, `last_update`.
-- [ ] Energy sensors `daily_generation`/`daily_consumption`/`import_energy`/`export_energy`/
+- [x] Energy sensors `daily_generation`/`daily_consumption`/`import_energy`/`export_energy`/
       `self_consumption`: `device_class: energy`, `state_class: total_increasing`, unit kWh (D4).
-- [ ] Power sensors: `device_class: power`, `state_class: measurement`, unit kW; display precision 3 (kW) / 2 (kWh).
-- [ ] Explicit `native_unit_of_measurement` on every sensor (device_class alone sets no unit).
-- [ ] Availability truth table: `CoordinatorEntity` + staleness rule for measurement/energy +
+- [x] Power sensors: `device_class: power`, `state_class: measurement`, unit kW; display precision 3 (kW) / 2 (kWh).
+- [x] Explicit `native_unit_of_measurement` on every sensor (device_class alone sets no unit).
+- [x] Availability truth table: `CoordinatorEntity` + staleness rule for measurement/energy +
       `last_update`; diagnostics (`alarm_count`, `alarms`, `plant_status`) available while the refresh succeeds.
-- [ ] `alarms`: JSON-encoded list; `unknown` when empty. `plant_status`: pass through
+- [x] `alarms`: JSON-encoded list; `unknown` when empty. `plant_status`: pass through
       `NORMAL`/`WARNING`/`OFFLINE` (do not map, do not treat WARNING as an alarm — §8).
-- [ ] `last_update`: `timestamp` epoch ms → timezone-aware **UTC** datetime, `device_class: timestamp`.
-- [ ] Device model + **unique_id scheme**: plant device (identifiers `(DOMAIN, str(plant_id))`,
+- [x] `last_update`: `timestamp` epoch ms → timezone-aware **UTC** datetime, `device_class: timestamp`.
+- [x] Device model + **unique_id scheme**: plant device (identifiers `(DOMAIN, str(plant_id))`,
       manufacturer `Salicru`, model `devices[0].inverters[0].model`, `sw_version` `devices[0].firmware`,
       serial `devices[0].iotId` → fallback `inverters[0].sn`); inverter sub-device (`via_device` plant,
       identifiers `(DOMAIN, f"{plant_id}_{sn}")`, serial `inverters[].sn`), matched to
       `invertersProps[]` by `serialNumber` (fallback: index; no match → no sub-device/sensor).
       `unique_id`: `f"{plant_id}_{key}"` / `f"{plant_id}_{inverter_sn}_inverter_power` (never name-derived).
-- [ ] `entity_category: diagnostic` for diagnostics; `entity_registry_enabled_by_default` normal.
-- [ ] `translations` entity names (en/es).
-- [ ] Sanitised alarm-list samples in `tests/`.
-- [ ] Tests: states, units, `device_class`, `state_class`, `unique_id`s, device info, staleness
+- [x] `entity_category: diagnostic` for diagnostics; `entity_registry_enabled_by_default` normal.
+- [x] `translations` entity names (en/es).
+- [x] Sanitised alarm-list samples in `tests/`.
+- [x] Tests: states, units, `device_class`, `state_class`, `unique_id`s, device info, staleness
       availability, defensive parsing, as-is values (§8), `isUpdated:false` still shows data.
 
 **Acceptance:** all sensors are exposed with correct semantics; Energy-dashboard sensors work out of the box; tests pass.

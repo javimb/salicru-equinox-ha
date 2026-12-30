@@ -42,5 +42,47 @@
       "invalid_poll_interval": "Polling interval must be at least 60 seconds"
     }
   },
-  "entity": {}
+  "entity": {
+    "sensor": {
+      "plant_power": {
+        "name": "Plant power"
+      },
+      "inverter_power": {
+        "name": "Inverter power"
+      },
+      "daily_generation": {
+        "name": "Daily generation"
+      },
+      "daily_consumption": {
+        "name": "Daily consumption"
+      },
+      "import_energy": {
+        "name": "Import energy"
+      },
+      "export_energy": {
+        "name": "Export energy"
+      },
+      "self_consumption": {
+        "name": "Self-consumption"
+      },
+      "grid_power": {
+        "name": "Grid power"
+      },
+      "plant_demand": {
+        "name": "Plant demand"
+      },
+      "alarm_count": {
+        "name": "Alarm count"
+      },
+      "alarms": {
+        "name": "Alarms"
+      },
+      "plant_status": {
+        "name": "Plant status"
+      },
+      "last_update": {
+        "name": "Last update"
+      }
+    }
+  }
 }
