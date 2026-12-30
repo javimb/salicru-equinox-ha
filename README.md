@@ -27,7 +27,7 @@ flowchart LR
     INT --> HA["Home Assistant"]
 ```
 
-The integration polls the Salicru EQUINOX cloud about every 5 minutes. No MQTT, no add-on, and no local Modbus.
+The integration polls the Salicru EQUINOX cloud. No MQTT, no add-on, and no local Modbus.
 
 ---
 

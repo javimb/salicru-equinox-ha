@@ -45,7 +45,7 @@ Replace the file with this structure, in order:
 
 1. Centered `<div align="center">` header:
    - `# Salicru Equinox - Home Assistant integration`
-   - Marketplace badge `<a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=javimb&repository=salicru-equinox-ha&category=integration"><img src="https://my.home-assistant.io/badges/marketplace_repository.svg" alt="Open Salicru Equinox in the Home Assistant Marketplace" height="40"></a>`
+   - Marketplace badge `<a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=javimb&amp;repository=salicru-equinox-ha&amp;category=integration"><img src="https://my.home-assistant.io/badges/marketplace_repository.svg" alt="Open Salicru Equinox in the Home Assistant Marketplace" height="40"></a>`
    - Shields.io badges: Home Assistant `2026.11+`, IoT class `cloud_polling`, `Read-only` mode, MIT license (linked to `LICENSE`)
    - Tagline: "Monitor your Salicru EQUINOX2 solar inverter in Home Assistant." plus one line about read-only cloud sensors
    - `Author: [Javi Imbernón](https://github.com/javimb) · License: MIT`

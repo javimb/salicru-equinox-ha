@@ -27,7 +27,7 @@ The `release-docs` change produced a complete but prose-heavy `README.md`: long 
 `README.md` starts with a centered `<div align="center">` block containing:
 
 1. `# Salicru Equinox - Home Assistant integration`
-2. Marketplace badge: `<a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=javimb&repository=salicru-equinox-ha&category=integration"><img src="https://my.home-assistant.io/badges/marketplace_repository.svg" alt="Open Salicru Equinox in the Home Assistant Marketplace" height="40"></a>`.
+2. Marketplace badge: `<a href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=javimb&amp;repository=salicru-equinox-ha&amp;category=integration"><img src="https://my.home-assistant.io/badges/marketplace_repository.svg" alt="Open Salicru Equinox in the Home Assistant Marketplace" height="40"></a>`.
 3. Badge row: shields.io static badges for Home Assistant `2026.11+`, IoT class `cloud_polling`, read-only mode, and MIT license.
 4. Tagline and `Author: Javi Imbernón` linked to `https://github.com/javimb` plus `License: MIT`.
 
