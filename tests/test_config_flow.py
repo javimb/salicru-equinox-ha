@@ -1,7 +1,9 @@
 """Tests for the Salicru Equinox user config flow."""
 
 import asyncio
+from unittest.mock import patch
 
+import probatio
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -226,3 +228,116 @@ async def test_title_falls_back_when_plant_name_missing(
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Salicru Equinox 123"
+
+
+REAUTH_ENTRY_DATA = {
+    CONF_EMAIL: "user@example.com",
+    CONF_PASSWORD: "old",
+    CONF_PLANT_ID: 123,
+}
+
+
+async def _start_reauth(hass, entry):
+    return await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={
+            "source": config_entries.SOURCE_REAUTH,
+            "entry_id": entry.entry_id,
+        },
+        data=entry.data,
+    )
+
+
+async def test_reauth_confirm_prefills_email_and_has_no_password_default(
+    hass, fake_api
+):
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id="123", data=REAUTH_ENTRY_DATA
+    )
+    entry.add_to_hass(hass)
+
+    result = await _start_reauth(hass, entry)
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "reauth_confirm"
+    schema = result["data_schema"]
+    assert schema({CONF_PASSWORD: "secret"}) == {
+        CONF_EMAIL: "user@example.com",
+        CONF_PASSWORD: "secret",
+    }
+    with pytest.raises(probatio.Invalid):
+        schema({})
+
+
+async def test_reauth_success_updates_entry_and_schedules_reload(hass, fake_api):
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id="123", data=REAUTH_ENTRY_DATA
+    )
+    entry.add_to_hass(hass)
+    result = await _start_reauth(hass, entry)
+
+    with patch.object(
+        hass.config_entries, "async_schedule_reload"
+    ) as schedule_reload:
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            user_input={
+                CONF_EMAIL: "new@example.com",
+                CONF_PASSWORD: "new-secret",
+            },
+        )
+        await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reauth_successful"
+    assert entry.data == {
+        CONF_EMAIL: "new@example.com",
+        CONF_PASSWORD: "new-secret",
+        CONF_PLANT_ID: 123,
+    }
+    schedule_reload.assert_called_once_with(entry.entry_id)
+    client = fake_api.instances[-1]
+    assert client.email == "new@example.com"
+    assert client.password == "new-secret"
+    assert client.calls == [("get_plant", 123), ("get_real_time", 123)]
+    assert client.closed is True
+
+
+@pytest.mark.parametrize(
+    ("error", "expected_error"),
+    [
+        (SalicruAuthError("bad credentials"), "invalid_auth"),
+        (SalicruPlantError("plant not found"), "invalid_plant"),
+        (SalicruConnectionError("network down"), "cannot_connect"),
+        (TimeoutError(), "cannot_connect"),
+    ],
+)
+async def test_reauth_failure_maps_error_and_preserves_entry(
+    hass, fake_api, error, expected_error
+):
+    fake_api.plant_error = error
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id="123", data=REAUTH_ENTRY_DATA
+    )
+    entry.add_to_hass(hass)
+    original_data = dict(entry.data)
+    result = await _start_reauth(hass, entry)
+
+    with patch.object(
+        hass.config_entries, "async_schedule_reload"
+    ) as schedule_reload:
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            user_input={
+                CONF_EMAIL: "new@example.com",
+                CONF_PASSWORD: "new-secret",
+            },
+        )
+        await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "reauth_confirm"
+    assert result["errors"] == {"base": expected_error}
+    assert entry.data == original_data
+    schedule_reload.assert_not_called()
+    assert fake_api.instances[-1].closed is True

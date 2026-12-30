@@ -1,6 +1,7 @@
 """Config flow for the Salicru Equinox integration."""
 
 import asyncio
+from collections.abc import Mapping
 from typing import Any
 
 import probatio
@@ -89,5 +90,55 @@ class SalicruEquinoxConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="user",
             data_schema=STEP_USER_DATA_SCHEMA,
+            errors=errors,
+        )
+
+    async def async_step_reauth(
+        self, entry_data: Mapping[str, Any]
+    ) -> ConfigFlowResult:
+        """Handle reauthentication for an existing entry."""
+        return await self.async_step_reauth_confirm()
+
+    async def async_step_reauth_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Validate new credentials against the existing entry plant."""
+        entry = self._get_reauth_entry()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            email = user_input[CONF_EMAIL]
+            password = user_input[CONF_PASSWORD]
+            try:
+                await self._async_validate(
+                    email, password, entry.data[CONF_PLANT_ID]
+                )
+            except SalicruAuthError:
+                errors["base"] = "invalid_auth"
+            except SalicruPlantError:
+                errors["base"] = "invalid_plant"
+            except (SalicruConnectionError, TimeoutError):
+                errors["base"] = "cannot_connect"
+            else:
+                self.hass.config_entries.async_update_entry(
+                    entry,
+                    data={
+                        **entry.data,
+                        CONF_EMAIL: email,
+                        CONF_PASSWORD: password,
+                    },
+                )
+                self.hass.config_entries.async_schedule_reload(entry.entry_id)
+                return self.async_abort(reason="reauth_successful")
+
+        return self.async_show_form(
+            step_id="reauth_confirm",
+            data_schema=probatio.Schema(
+                {
+                    probatio.Required(
+                        CONF_EMAIL, default=entry.data.get(CONF_EMAIL, "")
+                    ): str,
+                    probatio.Required(CONF_PASSWORD): str,
+                }
+            ),
             errors=errors,
         )
