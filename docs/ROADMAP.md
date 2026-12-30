@@ -31,22 +31,24 @@ D1, D8, D10, D11.
 
 **Goal:** an installable custom-integration skeleton. Its CI gates pass. HACS can load it.
 
+**Status:** Implemented — archived `2026-12-29-project-scaffolding`.
+
 **Working items:**
 
-- [ ] Create `custom_components/salicru_equinox/` layout: `manifest.json`, `const.py`,
+- [x] Create `custom_components/salicru_equinox/` layout: `manifest.json`, `const.py`,
       `__init__.py`, `config_flow.py`, `coordinator.py`, `api.py`, `sensor.py`,
       `binary_sensor.py`, `brand/icon.png`, `translations/en.json`, `translations/es.json`.
-- [ ] `const.py`: `DOMAIN = "salicru_equinox"`, endpoints
+- [x] `const.py`: `DOMAIN = "salicru_equinox"`, endpoints
       (`https://equinox.salicru.com`, `https://api.equinox.salicru.com`), defaults
       (`POLL_INTERVAL = 300`, `MIN_POLL_INTERVAL = 60`, `STALE_THRESHOLD` 2 h), static `User-Agent`.
-- [ ] `manifest.json` per §7: `domain`, `name: "Salicru Equinox"`, `version: "1.0.0"`,
+- [x] `manifest.json` per §7: `domain`, `name: "Salicru Equinox"`, `version: "1.0.0"`,
       `documentation`, `issue_tracker`, `codeowners`, `requirements` (stdlib/none),
       `integration_type: "hub"`, `config_flow: true`, `iot_class: "cloud_polling"`,
       `categories: ["energy"]`, `connectivity: ["cloud"]`. No `author` key.
-- [ ] `hacs.json`: `{"name": "Salicru Equinox", "homeassistant": "2026.11.0"}` (no `content_in_root`, no `render_readme`).
-- [ ] `LICENSE` (MIT, human author) and `brand/icon.png` (simple sun — **not** the Salicru trademark logo, D8).
-- [ ] `.github/workflows/`: **hassfest** and **HACS/Marketplace validation** actions.
-- [ ] Skeleton `README.md` (title + one-line description) and `translations` stubs (empty `entity`/`config`/`options` keys).
+- [x] `hacs.json`: `{"name": "Salicru Equinox", "homeassistant": "2026.11.0"}` (no `content_in_root`, no `render_readme`).
+- [x] `LICENSE` (MIT, human author) and `brand/icon.png` (simple sun — **not** the Salicru trademark logo, D8).
+- [x] `.github/workflows/`: **hassfest** and **HACS/Marketplace validation** actions.
+- [x] Skeleton `README.md` (title + one-line description) and `translations` stubs (empty `entity`/`config`/`options` keys).
 
 **Acceptance:** the `hassfest` and HACS validation actions pass on CI; `manifest.json` + `hacs.json` accepted.
 **Depends on:** — (first).
@@ -59,19 +61,21 @@ D1, D8, D10, D11.
 
 **Goal:** a thin async HTTP client. It authenticates with NextAuth and fetches `realTime` and `plant`.
 
+**Status:** Implemented — archived `2026-12-30-cloud-api-client`.
+
 **Working items:**
 
-- [ ] `api.py`: CSRF fetch (`GET /api/auth/csrf`, keep the cookie jar), credentials callback
+- [x] `api.py`: CSRF fetch (`GET /api/auth/csrf`, keep the cookie jar), credentials callback
       (`POST /api/auth/callback/credentials`, form-encoded, `Origin`/`Referer` headers),
       capture the `raw-token` cookie (JWT).
-- [ ] Authenticated GETs: `Authorization: Bearer <raw-token>` **and** `Platform-Referer: EquinoxWeb`.
-- [ ] Methods: `get_real_time(plant_id)` → `/plants/{id}/realTime`, `get_plant(plant_id)` → `/plants/{id}`.
-- [ ] Session reuse: keep `raw-token` (JWT with `exp`); re-login when it expires.
-- [ ] Login success = `raw-token` cookie present **and** the first API call returns 200 (HTTP 200 alone is not enough).
-- [ ] No secret logging; static `User-Agent`; do **not** call `POST /plants` or plant-list endpoints.
-- [ ] `tests/` fixtures: sanitised JSON for `/plants/{id}/realTime` and `/plants/{id}`
+- [x] Authenticated GETs: `Authorization: Bearer <raw-token>` **and** `Platform-Referer: EquinoxWeb`.
+- [x] Methods: `get_real_time(plant_id)` → `/plants/{id}/realTime`, `get_plant(plant_id)` → `/plants/{id}`.
+- [x] Session reuse: keep `raw-token` (JWT with `exp`); re-login when it expires.
+- [x] Login success = `raw-token` cookie present **and** the first API call returns 200 (HTTP 200 alone is not enough).
+- [x] No secret logging; static `User-Agent`; do **not** call `POST /plants` or plant-list endpoints.
+- [x] `tests/` fixtures: sanitised JSON for `/plants/{id}/realTime` and `/plants/{id}`
       (no real addresses/coordinates/emails/plant IDs/serial numbers). Mock the HTTP client.
-- [ ] Tests: CSRF → login → GET flow, `raw-token` extraction, re-login on expiry, error surfacing (network/5xx/401).
+- [x] Tests: CSRF → login → GET flow, `raw-token` extraction, re-login on expiry, error surfacing (network/5xx/401).
 
 **Acceptance:** the client authenticates and returns parsed JSON for both endpoints; tests pass; secrets are never logged.
 **Depends on:** Change 1 (package + `const.py`).
