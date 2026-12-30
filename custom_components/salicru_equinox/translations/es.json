@@ -42,5 +42,21 @@
       "invalid_poll_interval": "El intervalo de consulta debe ser de al menos 60 segundos"
     }
   },
-  "entity": {}
+  "entity": {
+    "sensor": {
+      "plant_power": "Potencia de la planta",
+      "inverter_power": "Potencia del inversor",
+      "daily_generation": "Generación diaria",
+      "daily_consumption": "Consumo diario",
+      "import_energy": "Energía importada",
+      "export_energy": "Energía exportada",
+      "self_consumption": "Autoconsumo",
+      "grid_power": "Potencia de red",
+      "plant_demand": "Demanda de la planta",
+      "alarm_count": "Número de alarmas",
+      "alarms": "Alarmas",
+      "plant_status": "Estado de la planta",
+      "last_update": "Última actualización"
+    }
+  }
 }

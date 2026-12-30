@@ -42,5 +42,21 @@
       "invalid_poll_interval": "Polling interval must be at least 60 seconds"
     }
   },
-  "entity": {}
+  "entity": {
+    "sensor": {
+      "plant_power": "Plant power",
+      "inverter_power": "Inverter power",
+      "daily_generation": "Daily generation",
+      "daily_consumption": "Daily consumption",
+      "import_energy": "Import energy",
+      "export_energy": "Export energy",
+      "self_consumption": "Self-consumption",
+      "grid_power": "Grid power",
+      "plant_demand": "Plant demand",
+      "alarm_count": "Alarm count",
+      "alarms": "Alarms",
+      "plant_status": "Plant status",
+      "last_update": "Last update"
+    }
+  }
 }
