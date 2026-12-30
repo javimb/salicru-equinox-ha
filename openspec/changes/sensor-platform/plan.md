@@ -106,7 +106,7 @@ git commit -m "feat(sensor): add plant measurement and energy sensors"
 - `last_update` uses `SensorDeviceClass.TIMESTAMP` and `native_value = data.timestamp`.
 - `alarm_count`, `alarms`, `plant_status`, `last_update` have `entity_category = EntityCategory.DIAGNOSTIC`; the first three are not staleness-sensitive, `last_update` is.
 
-- [ ] **Step 1: Write failing diagnostic sensor tests**
+- [x] **Step 1: Write failing diagnostic sensor tests**
 
 Extend `tests/test_sensor.py`:
 - non-empty `inverterAlarms: [{"code": "A1", "message": "Demo alarm"}]` → `alarm_count` state `1`; `alarms` state is valid JSON that equals the list (`json.loads(state) == [...]`).
@@ -117,21 +117,21 @@ Extend `tests/test_sensor.py`:
 - stale timestamp (now minus 3 h) or missing/null timestamp: `alarm_count`, `alarms`, `plant_status` remain available with their values/`unknown` as appropriate, while `last_update` is `unavailable`.
 - failed refresh: diagnostic sensors become `unavailable` too.
 
-- [ ] **Step 2: Run tests to verify RED**
+- [x] **Step 2: Run tests to verify RED**
 
 Run: `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q tests/test_sensor.py`
 Expected: FAIL — diagnostic sensors not created.
 
-- [ ] **Step 3: Implement diagnostic sensors**
+- [x] **Step 3: Implement diagnostic sensors**
 
 Add the four diagnostic sensor classes per design D3, wire them into `build_entities`, and ensure `alarms` encodes with `json.dumps(list, ensure_ascii=False)` (return `None` when empty), `plant_status` returns `data.plant_status` unchanged, `alarm_count` returns `len(data.inverter_alarms)`, and `last_update` returns `data.timestamp` with timestamp device class. Keep diagnostics not staleness-sensitive except `last_update`.
 
-- [ ] **Step 4: Run tests to verify GREEN**
+- [x] **Step 4: Run tests to verify GREEN**
 
 Run: `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q tests/test_sensor.py`
 Expected: PASS. Then run full suite and confirm all pass.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add custom_components/salicru_equinox/sensor.py tests/test_sensor.py
