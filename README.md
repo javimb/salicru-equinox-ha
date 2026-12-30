@@ -72,14 +72,11 @@ Installation is UI-only: you do not need to copy files.
 
 **Find the Plant ID:** log in to `https://equinox.salicru.com`, open your plant, and look at the browser address. The Plant ID is the number in `https://equinox.salicru.com/plant/<plant_id>/measures`.
 
-<details>
-<summary><strong>Options and reauthentication</strong></summary>
+### Options and reauthentication
 
 **Options flow:** open the integration entry and choose **Configure** to set the **polling interval** in seconds. The default is **300 s** (5 minutes); the minimum is **60 s**. One config entry covers one plant; add the integration again for another plant.
 
 **Reauthentication:** if the stored session expires or the credentials change, Home Assistant shows a reauthentication prompt for the integration. Enter the email and the updated password.
-
-</details>
 
 ---
 
@@ -97,8 +94,7 @@ The cloud cadence is about **5 minutes** (default poll 300 s). Values are snapsh
 
 Each plant exposes 12 sensors, each inverter is a sub-device with one power sensor, and the plant has a `plant_connected` binary sensor.
 
-<details>
-<summary><strong>Entity tables</strong></summary>
+### Entity tables
 
 Plant sensors:
 
@@ -129,16 +125,11 @@ Plant availability binary sensor:
 | --- | --- | --- |
 | Plant connected | `plant_connected` | On when the sample is fresh and every device is `CONNECTED` |
 
-</details>
-
-<details>
-<summary><strong>Staleness and night behaviour</strong></summary>
+### Staleness and night behaviour
 
 **Staleness rule (2 hours):** on a successful refresh, if the cloud sample (`timestamp`) is missing or older than **2 hours**, the measurement and energy sensors and `last_update` become `unavailable`. `plant_connected` does **not** become unavailable: it reports **off** while staying available. Diagnostic sensors (`alarm_count`, `alarms`, `plant_status`) stay available while the API answers. A failed refresh (network or server error) makes all entities of the entry `unavailable`.
 
 **Night behaviour:** after sunset, `plant_status` can show `WARNING` while the devices stay `CONNECTED` and no alarms exist. This is normal, not a fault. Daily counters reset to 0 at midnight; Home Assistant handles the reset of the `total_increasing` sensors automatically, so you need no helpers or `utility_meter`.
-
-</details>
 
 ---
 
@@ -161,9 +152,6 @@ Open the Energy panel from the sidebar **Energy**, or go to **Settings → Dashb
 ## 🤖 Example automation
 
 This automation alerts you when the plant reports zero power at midday while the sun is up: a time trigger at 12:30, sun elevation above 15°, plant power below 0.1 kW, and a persistent notification.
-
-<details>
-<summary><strong>YAML automation</strong></summary>
 
 Replace the illustrative entity ID `sensor.home_plant_plant_power` with your own plant power entity ID before saving.
 
@@ -190,8 +178,6 @@ action:
         Check the inverter and the plant status.
 mode: single
 ```
-
-</details>
 
 ---
 

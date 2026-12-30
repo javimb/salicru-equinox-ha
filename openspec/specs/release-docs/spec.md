@@ -89,9 +89,9 @@ The release tag SHALL be `1.0.0` and match `manifest.json` `version`, with the f
 
 ### Requirement: README visual structure and low redundancy
 
-`README.md` SHALL use a visual, scannable layout (centered header, badges, emoji section headings, horizontal rules, Mermaid flow diagram, tables, and collapsible `<details>` blocks for long detail) and SHALL state the read-only/5-minute-cadence scope and the disclaimer once in the main English body instead of repeating them across sections.
+`README.md` SHALL use a visual, scannable layout (centered header, badges, emoji section headings, horizontal rules, Mermaid flow diagram, and tables) with all content always visible (no collapsible sections), and SHALL state the read-only/5-minute-cadence scope and the disclaimer once in the main English body instead of repeating them across sections.
 
 #### Scenario: Visual layout and deduplicated prose
 
 - **WHEN** a user skims `README.md`
-- **THEN** sections are separated by visual elements (badges, headings, rules, diagram, tables or `<details>`) and the read-only/cadence/disclaimer statements are not duplicated as full paragraphs in multiple English sections
+- **THEN** sections are separated by visual elements (badges, headings, rules, diagram, or tables), no content is hidden in collapsible sections, and the read-only/cadence/disclaimer statements are not duplicated as full paragraphs in multiple English sections
