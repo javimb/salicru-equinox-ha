@@ -1,1 +1,88 @@
-"""Placeholder for Change 3: config and options flows."""
+"""Config flow for the Salicru Equinox integration."""
+
+from typing import Any
+
+import probatio
+
+from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+
+from .api import (
+    SalicruAuthError,
+    SalicruConnectionError,
+    SalicruEquinoxApiClient,
+    SalicruPlantError,
+)
+from .const import CONF_EMAIL, CONF_PASSWORD, CONF_PLANT_ID, DOMAIN
+
+STEP_USER_DATA_SCHEMA = probatio.Schema(
+    {
+        probatio.Required(CONF_EMAIL): str,
+        probatio.Required(CONF_PASSWORD): str,
+        probatio.Required(CONF_PLANT_ID): probatio.All(
+            probatio.Strip,
+            probatio.Coerce(int),
+            probatio.Positive(),
+        ),
+    }
+)
+
+
+class SalicruEquinoxConfigFlow(ConfigFlow, domain=DOMAIN):
+    """Handle a config flow for Salicru Equinox."""
+
+    VERSION = 1
+
+    async def _async_validate(
+        self, email: str, password: str, plant_id: int
+    ) -> dict[str, Any]:
+        """Validate credentials and plant access, always closing the client."""
+        client = SalicruEquinoxApiClient(email, password)
+        try:
+            plant = await client.get_plant(plant_id)
+            await client.get_real_time(plant_id)
+            return plant
+        finally:
+            await client.close()
+
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Handle the initial user step."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            email = user_input[CONF_EMAIL]
+            password = user_input[CONF_PASSWORD]
+            plant_id = user_input[CONF_PLANT_ID]
+            try:
+                plant = await self._async_validate(email, password, plant_id)
+            except SalicruAuthError:
+                errors["base"] = "invalid_auth"
+            except SalicruPlantError:
+                errors["base"] = "invalid_plant"
+            except SalicruConnectionError:
+                errors["base"] = "cannot_connect"
+            else:
+                await self.async_set_unique_id(
+                    str(plant_id), raise_on_progress=False
+                )
+                self._abort_if_unique_id_configured()
+                plant_name = plant.get("name")
+                title = (
+                    plant_name
+                    if isinstance(plant_name, str) and plant_name.strip()
+                    else f"Salicru Equinox {plant_id}"
+                )
+                return self.async_create_entry(
+                    title=title,
+                    data={
+                        CONF_EMAIL: email,
+                        CONF_PASSWORD: password,
+                        CONF_PLANT_ID: plant_id,
+                    },
+                )
+
+        return self.async_show_form(
+            step_id="user",
+            data_schema=STEP_USER_DATA_SCHEMA,
+            errors=errors,
+        )
