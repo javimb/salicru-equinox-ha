@@ -82,9 +82,9 @@ None — every apply-phase skill was used.
 
 > **Filter first**: list only candidates that would have prevented a §2 Miss **or** changed a decision in this cycle **and** are likely to recur, ranked by impact.
 
-- 🟡 **Preserve existing scenario names when editing MODIFIED delta requirements** → **Promote to** AGENTS.md (workflow routing / specs)
+- 📥 queued → [`openspec/learnings.md#preserve-modified-delta-scenarios`](../../../learnings.md#preserve-modified-delta-scenarios) 🟡 **Preserve existing scenario names when editing MODIFIED delta requirements** → **Promote to** AGENTS.md (workflow routing / specs)
   > **Why**: The first `energy-panel-setup-docs` delta replaced the existing `Sensor-to-slot mapping is explicit` scenario and used requirement text over 500 characters; `openspec validate --strict` rejected it until the scenario name was preserved and the requirement was split.
   > **How to apply**: Whenever drafting or editing `openspec/changes/<name>/specs/**/spec.md` MODIFIED blocks, copy every existing scenario header from `openspec/specs/<capability>/spec.md`, keep requirement descriptions under 500 characters, and run `openspec validate <change> --strict --json` before committing.
-- 📌 **Handle verify-only plan tasks without a diff package** → **Promote to** skill (subagent-driven-development / sdd-batch)
+- 📥 queued → [`openspec/learnings.md#review-verify-only-tasks-without-diff`](../../../learnings.md#review-verify-only-tasks-without-diff) 📌 **Handle verify-only plan tasks without a diff package** → **Promote to** skill (subagent-driven-development / sdd-batch)
   > **Why**: Task 2 was verify-only and correctly produced no commit; `review-package` failed the empty-range guard, requiring an adapted task review against the report and artifact state.
   > **How to apply**: When a plan task is explicitly verification-only with no expected file changes, dispatch the task reviewer with the brief, report, and current artifact state instead of a diff package, and record the no-diff review in the SDD ledger.
