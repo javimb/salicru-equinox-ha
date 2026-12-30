@@ -1,1 +1,177 @@
-"""Placeholder for Change 4: the data update coordinator."""
+"""Data model and snapshot parsing for the Salicru Equinox integration."""
+
+from __future__ import annotations
+
+import json
+import math
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Any
+
+from .const import STALE_THRESHOLD
+
+
+def _as_float(value: Any) -> float | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        number = float(value)
+    elif isinstance(value, str):
+        try:
+            number = float(value)
+        except ValueError:
+            return None
+    else:
+        return None
+    if not math.isfinite(number):
+        return None
+    return number
+
+
+def _as_str(value: Any) -> str | None:
+    return value if isinstance(value, str) else None
+
+
+def _parse_timestamp(value: Any) -> datetime | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    try:
+        return datetime.fromtimestamp(float(value) / 1000, tz=UTC)
+    except (OSError, OverflowError, ValueError):
+        return None
+
+
+def _parse_error_messages(value: Any) -> list[Any]:
+    if isinstance(value, list):
+        return list(value)
+    if isinstance(value, str):
+        try:
+            decoded = json.loads(value)
+        except ValueError:
+            return []
+        return decoded if isinstance(decoded, list) else []
+    return []
+
+
+def _parse_alarms(value: Any) -> list[Any]:
+    return list(value) if isinstance(value, list) else []
+
+
+def _parse_inverters(value: Any) -> list[SalicruInverter]:
+    if not isinstance(value, list):
+        return []
+    inverters: list[SalicruInverter] = []
+    for item in value:
+        if isinstance(item, dict):
+            inverters.append(
+                SalicruInverter(sn=_as_str(item.get("sn")), model=_as_str(item.get("model")))
+            )
+        else:
+            inverters.append(SalicruInverter(sn=None, model=None))
+    return inverters
+
+
+def _parse_devices(value: Any) -> list[SalicruDevice]:
+    if not isinstance(value, list):
+        return []
+    devices: list[SalicruDevice] = []
+    for item in value:
+        if isinstance(item, dict):
+            devices.append(
+                SalicruDevice(
+                    iot_id=_as_str(item.get("iotId")),
+                    status=_as_str(item.get("status")),
+                    firmware=_as_str(item.get("firmware")),
+                    inverters=_parse_inverters(item.get("inverters")),
+                )
+            )
+        else:
+            devices.append(SalicruDevice(iot_id=None, status=None, firmware=None, inverters=[]))
+    return devices
+
+
+def _parse_inverter_props(value: Any) -> list[SalicruInverterPower]:
+    if not isinstance(value, list):
+        return []
+    props: list[SalicruInverterPower] = []
+    for item in value:
+        if isinstance(item, dict):
+            props.append(
+                SalicruInverterPower(
+                    serial_number=_as_str(item.get("serialNumber")),
+                    output_power=_as_float(item.get("outputPower")),
+                )
+            )
+        else:
+            props.append(SalicruInverterPower(serial_number=None, output_power=None))
+    return props
+
+
+@dataclass(frozen=True)
+class SalicruInverter:
+    sn: str | None
+    model: str | None
+
+
+@dataclass(frozen=True)
+class SalicruDevice:
+    iot_id: str | None
+    status: str | None
+    firmware: str | None
+    inverters: list[SalicruInverter]
+
+
+@dataclass(frozen=True)
+class SalicruInverterPower:
+    serial_number: str | None
+    output_power: float | None
+
+
+@dataclass(frozen=True)
+class SalicruEquinoxData:
+    plant_id: int
+    timestamp: datetime | None
+    daily_generation: float | None
+    daily_consumption: float | None
+    self_consumption: float | None
+    import_energy: float | None
+    export_energy: float | None
+    power_daily_generation: float | None
+    power_daily_consumption: float | None
+    power_self_consumption: float | None
+    grid_power: float | None
+    inverter_alarms: list[Any]
+    error_messages: list[Any]
+    plant_status: str | None
+    devices: list[SalicruDevice]
+    inverters_props: list[SalicruInverterPower]
+
+    @classmethod
+    def from_payloads(
+        cls, plant_id: int, real_time: Any, plant: Any
+    ) -> SalicruEquinoxData:
+        real_time = real_time if isinstance(real_time, dict) else {}
+        plant = plant if isinstance(plant, dict) else {}
+        return cls(
+            plant_id=plant_id,
+            timestamp=_parse_timestamp(real_time.get("timestamp")),
+            daily_generation=_as_float(real_time.get("dailyGeneration")),
+            daily_consumption=_as_float(real_time.get("dailyConsumption")),
+            self_consumption=_as_float(real_time.get("selfConsumption")),
+            import_energy=_as_float(real_time.get("importEnergy")),
+            export_energy=_as_float(real_time.get("exportEnergy")),
+            power_daily_generation=_as_float(real_time.get("powerDailyGeneration")),
+            power_daily_consumption=_as_float(real_time.get("powerDailyConsumption")),
+            power_self_consumption=_as_float(real_time.get("powerSelfConsumption")),
+            grid_power=_as_float(real_time.get("gridPower")),
+            inverter_alarms=_parse_alarms(real_time.get("inverterAlarms")),
+            error_messages=_parse_error_messages(real_time.get("errorMessages")),
+            plant_status=_as_str(plant.get("status")),
+            devices=_parse_devices(plant.get("devices")),
+            inverters_props=_parse_inverter_props(plant.get("invertersProps")),
+        )
+
+    def is_stale(self, now: datetime | None = None) -> bool:
+        if self.timestamp is None:
+            return True
+        return (now or datetime.now(UTC)) - self.timestamp > STALE_THRESHOLD
