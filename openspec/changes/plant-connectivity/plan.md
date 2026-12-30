@@ -103,16 +103,16 @@ git commit -m "feat(binary_sensor): add plant connected sensor"
 **Interfaces:**
 - Produces nested `entity.binary_sensor.plant_connected.name` in both locales: en `Plant connected`, es `Planta conectada`. Existing `entity.sensor` and `config`/`options` blocks unchanged.
 
-- [ ] **Step 1: Write failing translation resolution test**
+- [x] **Step 1: Write failing translation resolution test**
 
 Add a test in `tests/test_binary_sensor.py` that sets up the entry, looks up the entity registry entry for unique ID `123_plant_connected`, and asserts its `original_name` resolves to `"Plant connected"` (the English locale default in tests). Also assert the entity's state attributes `friendly_name` contains `Plant connected`. Confirm RED against current translation files (missing key yields fallback name like `Connectivity`).
 
-- [ ] **Step 2: Run tests to verify RED**
+- [x] **Step 2: Run tests to verify RED**
 
 Run: `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q tests/test_binary_sensor.py -k translation` (or the new test name).
 Expected: FAIL — name does not resolve to `Plant connected` before translations are added.
 
-- [ ] **Step 3: Update both translation files**
+- [x] **Step 3: Update both translation files**
 
 Add nested:
 ```json
@@ -124,7 +124,7 @@ Add nested:
 ```
 under `entity` in `en.json`, and with `"Planta conectada"` in `es.json`. Keep all existing blocks unchanged and key structure symmetric.
 
-- [ ] **Step 4: Run tests to verify GREEN**
+- [x] **Step 4: Run tests to verify GREEN**
 
 Run:
 - `/Users/javimb/projects/salicru-equinox-ha/.venv/bin/pytest -q tests/test_binary_sensor.py`
@@ -133,7 +133,7 @@ Run:
 - a small Python structural check that both locales have identical nested keys including `entity.binary_sensor.plant_connected.name`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add custom_components/salicru_equinox/translations/en.json custom_components/salicru_equinox/translations/es.json tests/test_binary_sensor.py
