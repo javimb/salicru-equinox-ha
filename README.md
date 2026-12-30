@@ -139,9 +139,9 @@ Open the Energy panel from the sidebar **Energy**, or go to **Settings → Dashb
 
 ### 1. Grid connection
 
-- **Grid consumption** (ES: «Consumo de red») → **Import energy** (`import_energy`)
-- **Return to grid** (ES: «Retorno a red») → **Export energy** (`export_energy`)
-- **Power measurement type** (ES: «Tipo de medición de potencia») → **Standard** (ES: «Estándar»), with sensor **Grid power** (`grid_power`)
+- **Energy imported from grid** (ES: «Energía importada de la red»; panel slot **Grid consumption**, ES: «Consumo de red») → **Import energy** (`import_energy`)
+- **Energy exported from grid** (ES: «Energía exportada de la red»; panel slot **Return to grid**, ES: «Retorno a red») → **Export energy** (`export_energy`)
+- **Type of power measurement** (ES: «Tipo de medición de potencia») → **Standard** (ES: «Estándar»), then in **Power measurement** pick **Grid power** (`grid_power`)
 - `grid_power` is a single signed sensor: positive = importing, negative = exporting. That is Home Assistant's **Standard** convention — do not use **Inverted** or **Two sensors** (the integration provides no separate import/export power sensors).
 - With **No power sensor**, the **Now** tab shows consumption = solar production only (for example, solar 310 W → "Consumption 310 W" while the plant is importing 740 W). This looks like a wrong data source, but it is expected.
 - The display name is your preference (by default it inherits the energy sensor's name).
@@ -155,13 +155,13 @@ Open the Energy panel from the sidebar **Energy**, or go to **Settings → Dashb
 ### 3. Home consumption (HA ≥ 2026.11)
 
 - **Home consumption** → **Add home meter** (ES: «Añadir contador doméstico»).
-- Recommendation: **do not add it** — the panel already computes home consumption as solar + grid (− export), and in the same sample `dailyConsumption` equals `importEnergy` + self-consumption, so nothing is gained.
+- Recommendation: **do not add it** — the panel already computes home consumption as solar + grid (signed), and while the cloud reports self-consumption, `dailyConsumption` equals `importEnergy` + `selfConsumption`, so nothing is gained.
 - If you want the raw Salicru figure anyway: energy = **Daily consumption** (`daily_consumption`), power = **Plant demand** (`plant_demand`). Caveats: the sensor resets daily, and after sunset the cloud's `dailyConsumption` stops matching `importEnergy` + `selfConsumption` (observed: `selfConsumption` reports 0 and sub-identities break; the net identity `exportEnergy − importEnergy = dailyGeneration − dailyConsumption` still holds).
 
 ### 4. Cost tracking (optional — no price data from the integration)
 
-- Grid consumption → cost tracking → **fixed price per kWh**: use your own tariff (for a 3-period 2.0TD tariff, the weighted average of the P1/P2/P3 energy prices, VAT included). Use a placeholder such as `0.XX €/kWh` — never real tariff data.
-- Return to grid → **export compensation** → fixed price per kWh of your compensation, if any (placeholder only).
+- Grid consumption → **Cost tracking** → **Use a static price** → **Price**: use your own tariff (for a 3-period 2.0TD tariff, the weighted average of the P1/P2/P3 energy prices, VAT included). Use a placeholder such as `0.XX €/kWh` — never real tariff data.
+- Return to grid → **Export compensation** → **Use a static rate** → **Rate**: your compensation price per kWh, if any (placeholder only).
 - No price sensor is exported: the Salicru API has `price` and `paidPrice` fields, but they are app defaults, not the contracted tariff.
 - One fixed price per sensor is accepted; per-hour or P1/P2/P3 time-of-use pricing needs a separate price sensor (out of scope for this repo).
 

@@ -76,7 +76,10 @@ Use the exact HA 2026.12 English field names from issue #14 in bold, with Spanis
 Modify `release-docs` capability (no new capability):
 
 - **MODIFIED** `README Energy panel setup`: full updated requirement covering grid/solar slot mapping, power measurement, grid_power sign convention, Now-tab notes/sanity check, removal of the no-slot sentence, entity-table notes, Spanish summary, and HA docs links.
-- **ADDED** `README Energy panel home consumption and cost tracking`: home meter recommendation/caveats, cost tracking placeholders/limits, HA docs links.
+- **ADDED** `README Energy panel power sensors and Now tab`: grid_power sign convention, Standard vs Inverted/Two sensors, solar power mapping, No-power-sensor Now-tab note, `solar + grid = consumption` sanity check.
+- **ADDED** `README Energy panel home consumption`: home meter recommendation/caveats.
+- **ADDED** `README Energy panel cost tracking`: cost tracking placeholders/limits.
+- **ADDED** `README Home Assistant Energy documentation links`: Energy and Home consumption doc links.
 - **ADDED** `README Energy panel setup troubleshooting`: statistics start/no backfill, Salicru app timestamp check, night WARNING/midnight reset.
 
 ### D5 — Verification
