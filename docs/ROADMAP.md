@@ -220,6 +220,9 @@ D1, D8, D10, D11.
       Energy; `daily_generation` → Solar production, `import_energy` → Grid consumption,
       `export_energy` → Grid return; explain why `daily_consumption` is **not** added
       (consumption = solar + import − export; adding it double counts). kW sensors have no slot.
+      **Superseded by HA 2026.12:** power sensors now have Energy panel slots — see the README
+      **Energy panel setup** section (`grid_power` in **Power measurement**, positive = importing,
+      negative = exporting; `plant_power` in **Solar production power**). Refs #14, PR #16.
 - [x] Example automation: alert when `plant_power` is 0 at midday while the sun is up.
 - [x] D8 disclaimer: unofficial, uses Salicru's private web API, can break at any time, no affiliation.
 - [x] Short Spanish section in the README (D9).

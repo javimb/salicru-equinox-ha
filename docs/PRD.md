@@ -253,6 +253,11 @@ Rules — availability (one truth table):
   Grid return — and why `daily_consumption` is not added (the panel computes consumption as
   solar + import − export). kW sensors have no slot there; they are for cards and automations.
 
+> **Superseded by HA 2026.12:** power sensors now have Energy panel slots — see the README
+> **Energy panel setup** section. `grid_power` goes in **Grid connection → Type of power
+> measurement → Standard → Power measurement** (positive = importing, negative = exporting) and
+> `plant_power` in **Solar production power**. Refs #14, PR #16.
+
 ## 8. Night behaviour (measured 2026-12-27/28 on a single-inverter residential plant)
 
 Probes at 14:01, 21:34, 23:30, 00:30 and 09:30 local. What the implementation must know:
